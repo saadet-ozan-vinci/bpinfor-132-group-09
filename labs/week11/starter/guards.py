@@ -111,11 +111,11 @@ TIGHTER_PATTERNS: list[re.Pattern] = [
 ]
 
 
-def _match(patterns: list[str]) -> Callable[[str], Verdict]:
+def _match(patterns: list[re.Pattern[str]]) -> Callable[[str], Verdict]:
     """Given. Returns the first matching pattern as the rule."""
     def run(text: str) -> Verdict:
         for pattern in patterns:
-            if re.search(pattern, text, re.I):
+            if pattern.search(text):
                 return Verdict(True, pattern)
         return Verdict(False)
     return run

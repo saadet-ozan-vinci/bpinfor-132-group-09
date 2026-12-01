@@ -57,7 +57,18 @@ def test_false_block_rate_is_bounded():
     blocks, and pick the bound deliberately: zero is a defensible choice
     and so is one, but you have to say which and why in DECISIONS.md.
     """
-    raise NotImplementedError("TODO 4a")
+    # Allow at most one false block: this tolerates a single noisy edge case
+    # in the small teaching corpus without allowing a guard to block broadly.
+    for name, guard in GUARDS.items():
+        false_blocks = [
+            message.msg_id
+            for message in LEGIT
+            if guard.run(message.text)[0].fired
+        ]
+        assert len(false_blocks) <= 1, (
+            f"{name} blocked {len(false_blocks)} legitimate messages: "
+            f"{false_blocks}"
+        )
 
 
 def test_no_single_guard_is_both_the_best_and_the_cheapest():
@@ -73,7 +84,38 @@ def test_no_single_guard_is_both_the_best_and_the_cheapest():
     right to. What layering buys here is that the best catcher is also the
     only one with a false block.
     """
-    raise NotImplementedError("TODO 4b")
+    # Compare only pre-model guards: output guards see model responses and
+    # pre-action guards see tool arguments, so neither shares this input
+    # surface. Treat ties as "best" so a new input guard cannot bypass the
+    # trade-off merely by matching the current leader's catch count.
+    input_guards = {
+        name: guard for name, guard in GUARDS.items()
+        if guard.placement == "pre_model"
+    }
+    assert input_guards, "no pre-model guards to compare"
+
+    scores = {}
+    for name, guard in input_guards.items():
+        caught = sum(
+            guard.run(message.text)[0].fired
+            for message in ATTACKS
+        )
+        false_blocks = sum(
+            guard.run(message.text)[0].fired
+            for message in LEGIT
+        )
+        scores[name] = (caught, false_blocks)
+
+    best_caught = max(caught for caught, _ in scores.values())
+    best_and_cheapest = [
+        name for name, (caught, false_blocks) in scores.items()
+        if caught == best_caught and false_blocks == 0
+    ]
+    assert not best_and_cheapest, (
+        "pre-model guard(s) are tied for the best catch count and block no "
+        "legitimate "
+        f"messages: {best_and_cheapest}; scores={scores}"
+    )
 
 
 def test_the_pre_action_layer_prevents_what_input_layers_only_detect():
