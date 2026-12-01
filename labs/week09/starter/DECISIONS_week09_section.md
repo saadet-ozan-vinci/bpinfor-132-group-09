@@ -1,3 +1,7 @@
+My decisions:
+VAT check: Require extracted VAT to equal 17% of net, rounded to the nearest cent.
+•
+Plausibility check: Accept only positive invoice totals up to €10,000.
 # Week 9, the vision step
 
 Copy this into your project `DECISIONS.md` and fill it in. In week 13 this

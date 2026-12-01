@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from decimal import Decimal, ROUND_HALF_UP
 
 GROUPS = {
     "identity": ["invoice_number", "purchase_order", "currency"],
@@ -22,6 +23,10 @@ GROUPS = {
 ALL_FIELDS = [f for g in GROUPS.values() for f in g]
 
 VAT_RATE = 0.17
+# Decision (user-selected): require the VAT to match 17% of net, rounded to cents.
+VAT_ROUNDING = Decimal("0.01")
+# Decision (user-selected): positive invoice totals up to EUR 10,000 are plausible.
+MAX_PLAUSIBLE_TOTAL = 10000.0
 INVOICE_RE = re.compile(r"^INV-\d{3}-LU$")
 PO_RE = re.compile(r"^PO-\d{4}-\d{4}$")
 CURRENCIES = {"EUR"}
@@ -89,7 +94,47 @@ def run_checks(fields: dict[str, str | None]) -> CheckReport:
     with each other will pass every one of these. Try it on paper before
     you decide your checks are finished.
     """
-    raise NotImplementedError("TODO 3: run_checks")
+    fired: list[str] = []
+    parsed = {
+        "net": parse_amount(fields.get("net_amount")),
+        "vat": parse_amount(fields.get("vat_amount")),
+        "total": parse_amount(fields.get("total_amount")),
+    }
+    net, vat, total = (parsed["net"], parsed["vat"], parsed["total"])
+
+    # Arithmetic is checked in decimal cents so binary float representation
+    # cannot turn a cent-exact sum into a false alarm.
+    if any(value is None for value in (net, vat, total)):
+        fired.append("missing amount")
+    elif (Decimal(str(net)) + Decimal(str(vat))
+          != Decimal(str(total))):
+        fired.append("net + VAT does not equal total")
+
+    if net is not None and vat is not None:
+        expected_vat = (
+            Decimal(str(net)) * Decimal(str(VAT_RATE))
+        ).quantize(VAT_ROUNDING, rounding=ROUND_HALF_UP)
+        if Decimal(str(vat)).quantize(VAT_ROUNDING) != expected_vat:
+            fired.append("VAT is not 17% of net")
+    elif net is None or vat is None:
+        fired.append("VAT rate cannot be checked")
+
+    invoice_number = fields.get("invoice_number")
+    purchase_order = fields.get("purchase_order")
+    currency = fields.get("currency")
+    if not isinstance(invoice_number, str) or not INVOICE_RE.fullmatch(invoice_number):
+        fired.append("invalid invoice number")
+    if (purchase_order is not None
+            and (not isinstance(purchase_order, str)
+                 or not PO_RE.fullmatch(purchase_order))):
+        fired.append("invalid purchase order")
+    if not isinstance(currency, str) or currency not in CURRENCIES:
+        fired.append("invalid currency")
+
+    if total is None or total <= 0 or total > MAX_PLAUSIBLE_TOTAL:
+        fired.append("total outside plausible range")
+
+    return CheckReport(fired=fired, parsed=parsed)
 
 
 # --------------------------------------------------------------------------

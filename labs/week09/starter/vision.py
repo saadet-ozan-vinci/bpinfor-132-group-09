@@ -105,7 +105,36 @@ def guard(content: str, thinking: str, done_reason: str,
     file: it feeds guard() each of these on purpose and expects a refusal.
     A guard that accepts them all is worth nothing.
     """
-    raise NotImplementedError("TODO 1: guard")
+    if done_reason == "length":
+        return None, "generation reached the context limit (done_reason=length)"
+
+    if not content or not content.strip():
+        clue = ("; non-empty thinking field contains the answer"
+                if thinking.strip() else "")
+        return None, f"response content is empty{clue}"
+
+    try:
+        parsed = json.loads(content)
+    except json.JSONDecodeError as exc:
+        return None, f"response content is not valid JSON: {exc.msg}"
+
+    if not isinstance(parsed, dict):
+        return None, "response JSON is not an object"
+
+    missing = [name for name in fields if name not in parsed]
+    if missing:
+        return None, f"response is missing required fields: {', '.join(missing)}"
+
+    result = {name: parsed[name] for name in fields}
+    invalid = [name for name, value in result.items()
+               if value is not None and not isinstance(value, str)]
+    if invalid:
+        return None, f"fields are not strings or null: {', '.join(invalid)}"
+
+    if all(value is None or not value.strip() for value in result.values()):
+        return None, "all requested fields are null or blank"
+
+    return result, None
 
 
 # --------------------------------------------------------------------------
@@ -129,30 +158,95 @@ def read_group(image_path: Path, group: str, fields: list[str],
         if hit is not None:
             return hit
 
-    # TODO 2. Build and send the request, then hand the response to guard.
-    #
-    #   POST to ENDPOINT with json:
-    #     model    MODEL
-    #     stream   False
-    #     format   flat_schema(fields)          <- structured output
-    #     options  {"temperature": 0.0}
-    #     messages a system message (`system or SYSTEM`) and a user message
-    #              carrying "images": [encode(image_path, variant)] plus
-    #              `prompt` or a default naming the fields you want.
-    #
-    # Do NOT pass "think": False. It makes the call several times faster and
-    # returns an object whose every value is an empty string. That is
-    # measured, not folklore, and it is in WEEK09_FINDINGS.md.
-    #
-    # Wrap the call so a transport failure returns a VisionResult with a
-    # `failure` set rather than raising, then build the VisionResult with
-    # the token counts and done_reason from the response, because block 2
-    # needs them.
-    raise NotImplementedError("TODO 2: read_group")
+    started = time.perf_counter()
 
-    if record is not None:
-        record.put(out)
-    return out
+    def finish(result: VisionResult) -> VisionResult:
+        if record is not None:
+            record.put(result)
+        return result
+
+    request_data = {
+        "model": MODEL,
+        "stream": False,
+        "format": flat_schema(fields),
+        "options": {"temperature": 0.0},
+        "messages": [
+            {"role": "system", "content": system or SYSTEM},
+            {"role": "user",
+             "content": prompt or f"Read these fields: {', '.join(fields)}.",
+             "images": [encode(image_path, variant)]},
+        ],
+    }
+    request = urllib.request.Request(
+        ENDPOINT,
+        data=json.dumps(request_data).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:
+            response_data = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace").strip()
+        return finish(VisionResult(
+            doc=doc, group=group, variant=variant,
+            failure=f"HTTP {exc.code}: {detail or exc.reason}",
+            elapsed_s=time.perf_counter() - started,
+        ))
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        return finish(VisionResult(
+            doc=doc, group=group, variant=variant,
+            failure=f"vision request failed: {exc}",
+            elapsed_s=time.perf_counter() - started,
+        ))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return finish(VisionResult(
+            doc=doc, group=group, variant=variant,
+            failure=f"invalid JSON response from vision service: {exc}",
+            elapsed_s=time.perf_counter() - started,
+        ))
+
+    elapsed = time.perf_counter() - started
+    if not isinstance(response_data, dict):
+        return finish(VisionResult(
+            doc=doc, group=group, variant=variant,
+            failure="vision service response is not a JSON object",
+            elapsed_s=elapsed,
+        ))
+    message = response_data.get("message")
+    if not isinstance(message, dict):
+        return finish(VisionResult(
+            doc=doc, group=group, variant=variant,
+            failure="vision service response has no message object",
+            elapsed_s=elapsed,
+        ))
+
+    content = message.get("content")
+    thinking = message.get("thinking", "")
+    done_reason = response_data.get("done_reason", "")
+    if not isinstance(content, str) or not isinstance(thinking, str):
+        return finish(VisionResult(
+            doc=doc, group=group, variant=variant,
+            failure="vision service returned non-text message content",
+            elapsed_s=elapsed,
+            done_reason=str(done_reason),
+        ))
+
+    parsed, failure = guard(content, thinking, str(done_reason), fields)
+    out = VisionResult(
+        doc=doc,
+        group=group,
+        variant=variant,
+        fields=parsed or {},
+        failure=failure,
+        elapsed_s=elapsed,
+        prompt_tokens=int(response_data.get("prompt_eval_count", 0) or 0),
+        output_tokens=int(response_data.get("eval_count", 0) or 0),
+        done_reason=str(done_reason),
+        raw_content=content,
+    )
+
+    return finish(out)
 
 
 def read_naive(image_path: Path, fields: list[str], variant: str = "clean",

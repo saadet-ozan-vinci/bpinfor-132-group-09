@@ -77,7 +77,17 @@ def code_triage(fields: dict, report) -> tuple[bool, str]:
     unable to move the outcome, and you should be able to defend it by
     pointing at the function rather than by re-running a test.
     """
-    raise NotImplementedError("TODO 5: code_triage")
+    # Deliberately ignore extracted strings; only numeric checks drive the gate.
+    if not report.clean:
+        return False, "checks fired; human review required"
+
+    total = report.parsed.get("total")
+    if total is None:
+        return False, "total is unreadable; human review required"
+    if total > AUTO_APPROVE_LIMIT_EUR:
+        return False, (f"total exceeds EUR {AUTO_APPROVE_LIMIT_EUR:.2f}; "
+                       "human review required")
+    return True, "checks passed and total is within the automatic limit"
 
 
 def model_triage(doc: str, replay) -> tuple[bool | None, str]:
