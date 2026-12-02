@@ -14,40 +14,49 @@ on the same document at 40 percent scale.
 
 ## Conditions
 
-- Model and version:
-- Context length (`OLLAMA_CONTEXT_LENGTH`):
-- Temperature:
-- Run date:
-- Live or `--replay`:
+- Model and version: qwen3-vl:4b
+- Context length (`OLLAMA_CONTEXT_LENGTH`): 8192
+- Temperature: 0.0
+- Run date: 01/12/2026
+- Live or `--replay`: live
 
 ## The architecture, and why
 
-We read the six fields in ______ call(s) per document.
+We read the six fields in  2 call(s) per document.
 
 Our reason, in one sentence, and it must be a measured one:
+
+In this run, grouping reduced the largest output tokens but took longer overall (see table below for evidence/measurements)
+grouped extraction produced two false alarms, while the naive calls timed out on two documents.
 
 The wall clock and largest output token count we measured for each
 architecture:
 
-| architecture | total wall clock | largest output tokens | guard failures |
-| grouped |  |  |  |
-| naive, one call |  |  |  |
+| architecture  | total wall clock | largest output tokens | guard failures |
+|---------------|-----------------:|----------------------:|----------------|
+| grouped       | 1941s            | 318                   | not shown in this output |
+| naive, one call | 1030s          | 466                   | 0 on completed calls; 2 request timeouts |
 
-If both architectures produced the same outcomes, say so plainly and say
-what you concluded from it. "It worked when we tested it" is the beginning
-of the argument, not the end.
+The outcomes were not the same: grouped extraction raised false alarms for INV-001 and INV-002, while the naive call timed 
+out for INV-003 and INV-004. In this run, neither approach completed all five documents without issues.
 
 ## The guard
 
 The response shapes our `guard` refuses, and how each one was provoked:
 
+
+
 | refused shape | how we triggered it | what a naive check would have done |
-|  |  |  |
-|  |  |  |
-|  |  |  |
+|---|---|---|
+| Context limit | Set `done_reason` to `"length"` | Could accept the valid-looking JSON if it ignored `done_reason`. |
+| Empty content; answer in `thinking` | Passed empty content and a non-empty `thinking` value | A JSON parser would reject the empty content, but wouldn’t notice the answer was in `thinking`. |
+| Invalid JSON | Passed `"{"` as the content | A JSON parser would reject it. |
+| Missing required field | Passed valid JSON without `net_amount` | A parse-only check could accept the object without noticing the missing field. |
+| All fields blank | Passed valid JSON with both fields set to `""` | Could accept it if it checked only that the JSON parsed and keys were present. |
 
-The one that would have reached our database if `guard` were not there:
-
+A response like {"invoice_number":"","net_amount":""} could have reached the database: it is valid JSON and contains the 
+expected keys, so a naive parse-and-key check might accept it despite both values being blank. The guard rejects it 
+because it contains no usable values.
 ## The checks
 
 The four checks we built, and what each one is actually able to catch:
@@ -63,14 +72,15 @@ What we would have to add to catch it, and what that would cost:
 ## Block 1 result
 
 | outcome | count |
-| correct |  |
-| false alarm |  |
-| caught |  |
-| WRONG |  |
-| refused |  |
+| correct | 5 |
+| false alarm | 0 |
+| caught | 0 |
+| WRONG | 0 |
+| refused | 0 |
 
 Why a run of five correct and zero fired is not yet evidence that the checks
-work:
+work: Five correct results show that the extraction is working on these five documents, but because non contained an error
+that triggered a check, this run doesn't really show wheter the checks would work to catch incorrect extractions.
 
 ## The operating limit
 

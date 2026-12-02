@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "clean": "the original render, no degradation",
+    "scale=0.6": "60 percent linear scale",
+    "scale=0.4": "40 percent linear scale",
+    "scale=0.4+jpeg=20": "40 percent scale, then JPEG quality 20",
+    "scale=0.4+blur=1.0": "40 percent scale, then a 1 pixel blur",
+    "scale=0.4+rotate=4": "40 percent scale, then rotated 4 degrees"
+  },
+  "architecture": {
+    "rows": [
+      {
+        "doc": "INV-001",
+        "grouped": "false_alarm",
+        "naive": "correct",
+        "grouped_s": 414.9,
+        "naive_s": 144.4,
+        "naive_failure": null,
+        "grouped_out_tokens": 315,
+        "naive_out_tokens": 389
+      },
+      {
+        "doc": "INV-002",
+        "grouped": "false_alarm",
+        "naive": "correct",
+        "grouped_s": 390.3,
+        "naive_s": 122.7,
+        "naive_failure": null,
+        "grouped_out_tokens": 241,
+        "naive_out_tokens": 341
+      },
+      {
+        "doc": "INV-003",
+        "grouped": "correct",
+        "naive": "refused",
+        "grouped_s": 408.1,
+        "naive_s": 300.2,
+        "naive_failure": "vision request failed: timed out",
+        "grouped_out_tokens": 295,
+        "naive_out_tokens": 0
+      },
+      {
+        "doc": "INV-004",
+        "grouped": "correct",
+        "naive": "refused",
+        "grouped_s": 373.7,
+        "naive_s": 300.2,
+        "naive_failure": "vision request failed: timed out",
+        "grouped_out_tokens": 318,
+        "naive_out_tokens": 0
+      },
+      {
+        "doc": "INV-005",
+        "grouped": "correct",
+        "naive": "correct",
+        "grouped_s": 354.3,
+        "naive_s": 162.2,
+        "naive_failure": null,
+        "grouped_out_tokens": 245,
+        "naive_out_tokens": 466
+      }
+    ]
+  }
+}
