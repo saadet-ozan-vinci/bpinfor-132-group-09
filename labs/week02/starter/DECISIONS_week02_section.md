@@ -86,4 +86,6 @@ Ten cases written to `artifacts/goldset.json`, tagged by language.
 One thing my scorer cannot currently detect: It cannot detect if the quote chosen by the model is relevant or not.
 The only check is that the quote is a substring of the original document_text.
 
+### Deferred
+Nothing.
 
