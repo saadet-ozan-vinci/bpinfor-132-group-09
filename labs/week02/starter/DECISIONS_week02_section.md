@@ -6,7 +6,7 @@ Copy this into your `DECISIONS.md` and fill it in.
 
 ## Week 2
 
-**Run conditions.** model: qwen3:4b-instruct | temperature: 0.0 | prompt version: [ ] |
+**Run conditions.** model: qwen3:4b-instruct | temperature: 0.0 | prompt version: week02-zero-shot-v1 |
 served locally | date: [2026-09-27] | scored on: my own
 machine
 
@@ -56,12 +56,6 @@ Examples chosen, and the job each one does:
 The category field got worse, going from 7/10 in zero-shot to 5/10 in few-shot.
 It could be because we didn't give examples for each category. So it might have chosen the categories in the examples more often.
 
-
-[Name the field, if any, and diagnose it. If nothing got worse, say so and
-say how you checked. Then look at the failure lines rather than the counts,
-and say whether any error disappeared or merely changed shape. A wrong label
-that became a different wrong label has not been fixed.]
-
 ### 5. What the examples cost
 
 - extra input tokens per call: 329
@@ -71,10 +65,7 @@ that became a different wrong label has not been fixed.]
 
 ### 6. Ship it or not
 
-[Which variant, on what evidence, and what would change your mind. Ten
-records is not enough to be confident and saying so is worth more than
-claiming a win. If your answer is "keep one example and drop the rest", say
-which one and why.]
+
 I would not ship the four-example few-shot variant. While it improved performance on the three following fields, quote (+4),
 urgency (+3), and due_date (+3), it regressed on the category field dropping to 5/10. That accuracy is too low for
 the application to function to user satisfaction. The model clearly needs better prompting for all categories,
@@ -86,8 +77,7 @@ Variant assigned: role. What I changed: I added single sentence, telling what th
 Accuracy shifted for some fields: category (+2) and due_date(+1) improved, quote (-1) dropped and urgency(+0) was unchanged.
 French documents had fewer errors (5 to 3).
 
-[If nothing moved, say so. A knob that changes nothing measurable is a real
-result, and it tells the room which knobs are worth arguing about.]
+
 
 ### The gold set
 
@@ -96,10 +86,4 @@ Ten cases written to `artifacts/goldset.json`, tagged by language.
 One thing my scorer cannot currently detect: It cannot detect if the quote chosen by the model is relevant or not.
 The only check is that the quote is a substring of the original document_text.
 
-[This is the most valuable line on the page. An example: "our scorer cannot
-tell a correctly formatted date that is simply the wrong date from a
-correctly extracted one, because it only compares strings."]
 
-### Deferred
-
-[Anything you did not get to, and why.]
