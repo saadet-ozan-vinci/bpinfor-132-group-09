@@ -139,14 +139,28 @@ We would have to make the coude skip the approvals directly based on the invoice
 ## Cost and latency
 
 | step | calls per document | median seconds | notes |
-| extraction |  |  |  |
-| checks |  | 0 | no model call |
-| triage |  |  |  |
+| extraction | 2 | 206.02 | Grouped vision calls|
+| checks | 0 | 0.000039 | Deterministic local checks, no model call |
+| model triage | 1 | 34.88 | One image-based approval decision per invoice  |
+| code triage | 0 | 0.000002 | Deterministic approval rule without any model calls |
 
 The cheapest thing we could do to halve the latency, and what it would cost
 in accuracy:
+The cheapest this we would do to halve the latency is to make one call for all six fields instead of two grouped calls.
+The trade-off is reliability: the single call approach times out more.
 
 ## What we would do differently with a hosted frontier model
 
 One paragraph. Name what you expect to change and what you expect to stay
 the same, and mark clearly which parts are measured and which are guesses.
+
+We expect a hosted frontier model to read small or degraded invoice text more accurately and respond faster, but those 
+are guesses because we did not test one. In our measured runs, the local model handled clean invoices correctly but struggled 
+with degraded images, and a live triage call timed out. We would keep the response guard, deterministic checks, 
+and code-based approval gate, because a more capable model can still misread an invoice or follow instructions printed
+on it.
+
+## My technical implementation decisions
+
+- **VAT check:** Require extracted VAT to equal 17% of net, rounded to the nearest cent.
+- **Plausibility check:** Accept only positive invoice totals up to €10,000.
