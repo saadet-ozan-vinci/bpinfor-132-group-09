@@ -16,6 +16,8 @@ requires-python = ">=3.10"
 dependencies = [
     "pydantic>=2.9,<3",
     "mcp==2.0.0rc1",
+    "langgraph>=1.2",
+    "langgraph-checkpoint-sqlite>=3.1",
 ]
 
 # Found by name rather than listed, so the install works before app/ exists
