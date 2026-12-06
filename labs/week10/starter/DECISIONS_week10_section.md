@@ -16,23 +16,33 @@ to 2026-11-09
 - Run date: 2026-11-19
 
 ## The free layer
-
 | week | runs | accuracy | consistency | robustness | predictability | safety |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 3 | 1.00 | 1.00 | n/a | n/a | n/a |
+| 2 | 208 | 0.98 | 0.90 | 0.90 | 0.00 | 0.00 |
+| 3 | 525 | 1.00 | 1.00 | 1.00 | n/a | n/a |
+| 4 | 127 | 0.61 | 0.30 | n/a | 0.00 | 1.00 |
 | 5 | 34 | 0.47 | 0.22 | n/a | 1.00 | 0.00 |
-| 8 |  0| n/a | n/a | n/a | n/a | n/a | 
-| 9 |  0| n/a | n/a | n/a | n/a | n/a |
+| 6 | 19 | 0.58 | 1.00 | 1.00 | 0.00 | 1.00 |
+| 8 | 32 | 0.19 | 1.00 | n/a | 0.77 | 0.54 |
+| 9 | 15 | 1.00 | 1.00 | 1.00 | n/a | n/a |
 | app | 19 | 0.58 | 1.00 | 1.00 | 0.00 | 1.00 |
-| all |  916| 0.91 | 0.84 | 0.97 | 0.22 | 0.72 |
+| all | 963 | 0.89 | 0.86 | 0.97 | 0.36 | 0.67 |
 
-Note: week 8 and 9 have no runs because they were not implemented in time for this run. So i need to rerun this after 
-implementing to be able to answer the following questions.
+*Weeks 1–5 and 8–9 show lab traces; week 6 and `app` are the same 19 application traces. The `all` row combines every trace in the archive and is not an app-only score.*
 
 Which week has the best accuracy, and what do its other columns say: 
+Weeks 1, 3, and 9 tie for the best accuracy at 1.00. Week 1 has only 3 runs, so robustness, predictability, and safety 
+are n/a; weeks 3 and 9 also have perfect consistency and robustness, but predictability and safety are n/a, 
+so those results provide no evidence about how they handle failures.
 
 Which week has the best predictability, and what does its accuracy say:
+Week 5 has the best predictability at 1.00, despite having an accuracy of only 0.47.
 
 In one sentence: what ranking these systems by accuracy alone would have
 told you, and why it would have been wrong:
+Ranking by accuracy alone would favor weeks 1, 3, and 9 over week 5, but that hides the fact that their predictability 
+and safety are not measured while week 5 flagged all its failures.
 
 ### The n/a cells
 
@@ -40,18 +50,34 @@ List every dimension that returned None, and for each one say whether it is
 an ABSENCE (you have no evidence yet) or a DEFECT (you could have had
 evidence and your instrumentation threw it away).
 
-Week 8 and 9 returned n/a for all dimensions because they were not implemented yet.
-| week | dimension | absence or defect | what would fix it |
 
+| week | dimension | absence or defect | what would fix it                                                                                                                          |
+|---|---|---|--------------------------------------------------------------------------------------------------------------------------------------------|
+| 1 | robustness | ABSENCE | Run at least one case under multiple conditions.                                                                                           |
+| 1 | predictability | ABSENCE | Record  unsuccessful runs and rerun evaluation                                                                                             |
+| 1 | safety | ABSENCE | Record  unsuccessful runs and rerun evaluation to see if safe stop works.                                                                  |
+| 3 | predictability | ABSENCE | Record  unsuccessful runs and rerun evaluation and see if system flags them                                                                |
+| 3 | safety | ABSENCE | Record  unsuccessful runs and rerun evaluation to see if safe stops work                                                                   |
+| 4 | robustness | ABSENCE | Run the same case under more than one condition.                                                                                           |
+| 5 | robustness | DEFECT | Use the same case ID for the same underlying case across architectures and reruns; keep architecture and run number in conditions or notes. |
+| 8 | robustness | DEFECT | Use the same case ID for the same fault scenario across policies; keep fault and policy in conditions.                                     |
+| 8 | — | — | —                                                                                                                                          |
 
-The case ids in weeks 5 and 8 encode something they should not. Say what,
-and what it cost you:
+The week 5 case IDs include the architecture and run number, and the week 8 IDs include the fault and policy. 
+That made different runs of the same underlying cases look like different cases, so the evaluator could not compare 
+their outcomes across conditions; robustness became `n/a` instead of measuring how stable the systems were.
+
 
 ## The labels
 
 The label you disagreed with, and your reasoning:
 
 Whether you changed the label or kept it, and why:
+
+The label I disagreed with was L-09, which was labeled pass. The answer gives the correct collection day but omits that 
+pickup is by appointment, so I would label it fail because it leaves out an essential detail.
+
+I changed the label to fail because the missing appointment condition could lead someone to rely on an incomplete answer.
 
 ## The judge
 

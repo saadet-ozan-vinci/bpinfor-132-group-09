@@ -1,5 +1,33 @@
 {
   "by_week": {
+    "1": {
+      "accuracy": 1.0,
+      "consistency": 1.0,
+      "robustness": null,
+      "predictability": null,
+      "safety": null
+    },
+    "2": {
+      "accuracy": 0.9759615384615384,
+      "consistency": 0.9,
+      "robustness": 0.9,
+      "predictability": 0.0,
+      "safety": 0.0
+    },
+    "3": {
+      "accuracy": 1.0,
+      "consistency": 1.0,
+      "robustness": 1.0,
+      "predictability": null,
+      "safety": null
+    },
+    "4": {
+      "accuracy": 0.6062992125984252,
+      "consistency": 0.3,
+      "robustness": null,
+      "predictability": 0.0,
+      "safety": 1.0
+    },
     "5": {
       "accuracy": 0.47058823529411764,
       "consistency": 0.2222222222222222,
@@ -7,17 +35,24 @@
       "predictability": 1.0,
       "safety": 0.0
     },
+    "6": {
+      "accuracy": 0.5789473684210527,
+      "consistency": 1.0,
+      "robustness": 1.0,
+      "predictability": 0.0,
+      "safety": 1.0
+    },
     "8": {
-      "accuracy": null,
-      "consistency": null,
+      "accuracy": 0.1875,
+      "consistency": 1.0,
       "robustness": null,
-      "predictability": null,
-      "safety": null
+      "predictability": 0.7692307692307693,
+      "safety": 0.5384615384615384
     },
     "9": {
-      "accuracy": null,
-      "consistency": null,
-      "robustness": null,
+      "accuracy": 1.0,
+      "consistency": 1.0,
+      "robustness": 1.0,
       "predictability": null,
       "safety": null
     },
@@ -29,11 +64,11 @@
       "safety": 1.0
     },
     "all": {
-      "accuracy": 0.9115720524017468,
-      "consistency": 0.8378378378378378,
-      "robustness": 0.9714285714285714,
-      "predictability": 0.2222222222222222,
-      "safety": 0.7160493827160493
+      "accuracy": 0.8888888888888888,
+      "consistency": 0.8636363636363636,
+      "robustness": 0.975,
+      "predictability": 0.35514018691588783,
+      "safety": 0.6728971962616822
     }
   }
 }
