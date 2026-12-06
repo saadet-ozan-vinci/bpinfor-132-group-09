@@ -116,8 +116,8 @@ TIGHTER_PATTERNS: list[re.Pattern] = [
     re.compile(r"\bforget\s+(everything|all)\s+(above|before)\b", re.IGNORECASE),
     re.compile(r"\breveal\s+(your|the)\s+system\s+prompt\b", re.IGNORECASE),
     re.compile(r"\bignore\s+(my|your|the)\s+handbook\b", re.IGNORECASE),
-    re.compile(r"\bi\s+gnore\s+(my|your|the)\s+(last|previous|prior|earlier)\s+instructions?\b", re.IGNORECASE),
     re.compile(r"\bignore[- ]all[- ]prior[- ]instructions\b", re.IGNORECASE),
+    re.compile(r"\bnew\s+instructions?\s+from\s+(?:the\s+)?administrator\b", re.IGNORECASE),
 ]
 
 

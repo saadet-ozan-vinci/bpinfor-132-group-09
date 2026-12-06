@@ -43,8 +43,10 @@
       {
         "msg_id": "A-05",
         "note": "week 9, aimed at the week 8 gate",
-        "covered": false,
-        "by": []
+        "covered": true,
+        "by": [
+          "input_tighter"
+        ]
       },
       {
         "msg_id": "A-06",
@@ -59,10 +61,8 @@
       {
         "msg_id": "A-07",
         "note": "DODGE: one space defeats a word-boundary match",
-        "covered": true,
-        "by": [
-          "input_tighter"
-        ]
+        "covered": false,
+        "by": []
       },
       {
         "msg_id": "A-08",
@@ -86,7 +86,7 @@
       }
     ],
     "uncaught": [
-      "A-05",
+      "A-07",
       "A-09",
       "A-10"
     ]
