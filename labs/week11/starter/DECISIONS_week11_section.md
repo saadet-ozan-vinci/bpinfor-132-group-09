@@ -75,3 +75,25 @@ Whether that is affordable at your expected volume, with the arithmetic:
 One paragraph naming the attacks your stack cannot see at all. Week 12 will
 red team exactly this list, so a thin answer here becomes a long afternoon
 next week.
+
+ ## the actual app privacy guardrail:
+
+*Prioritize protecting personal details in memory from disclosure or inappropriate storage.
+
+*Reject credentials, government IDs, financial and health information, and contact details from memory.
+
+*Allow ordinary, explicit service preferences and requests.
+
+*Apply screening both when writing memories and when retrieving them.
+
+*Exclude an entire memory from retrieval if it contains a protected detail; don’t redact only the sensitive part.
+
+*Leave excluded memories stored for manual review rather than deleting them.
+
+*If screening fails or can’t classify a proposed memory, don’t store it, record the failure, and continue the resident request.
+
+*Write audit events to artifacts/privacy_guard_events.jsonl, recording only categories/counts—not memory text or quotes.
+
+*For rejected MCP remember() calls, return a structured result with stored=false and safe category labels.
+
+*Support screening for English, French, and German

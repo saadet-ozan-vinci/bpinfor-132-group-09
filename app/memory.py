@@ -22,6 +22,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from project.models import SMALL
 
+from .privacy import record_privacy_event, screen_memory_text
+
 DEFAULT_PATH = Path("artifacts/memory_store.json")
 RETENTION_PERIOD = timedelta(days=90)
 
@@ -49,6 +51,12 @@ class Fact:
     handle: str
     written_at: str
     expires_at: str
+
+
+@dataclass(frozen=True)
+class MemoryWriteResult:
+    handle: str | None
+    categories: tuple[str, ...] = ()
 
 
 class MemoryCandidate(BaseModel):
@@ -133,8 +141,30 @@ class MemoryStore:
     facts: list[Fact] = field(default_factory=list)
     cases: dict[str, dict[str, object]] = field(default_factory=dict)
 
-    def write(self, subject: str, kind: str, text: str) -> str:
-        """Append a fact with an opaque UUID handle and 90-day retention."""
+    @property
+    def privacy_events_path(self) -> Path:
+        return self.path.parent / "privacy_guard_events.jsonl"
+
+    def write(self, subject: str, kind: str, text: str) -> str | None:
+        """Append a safe fact, or return None when privacy screening rejects it."""
+        return self.write_checked(subject, kind, text).handle
+
+    def write_checked(
+        self, subject: str, kind: str, text: str
+    ) -> MemoryWriteResult:
+        """Write a fact and return safe screening metadata for tool callers."""
+        try:
+            categories = screen_memory_text(text)
+        except Exception:
+            record_privacy_event(
+                self.privacy_events_path, "write_screen_error",
+                ("classifier_error",))
+            return MemoryWriteResult(None, ("classifier_error",))
+        if categories:
+            record_privacy_event(
+                self.privacy_events_path, "write_rejected", categories)
+            return MemoryWriteResult(None, categories)
+
         now = _utcnow()
         handle = f"fact-{uuid4()}"
         self.facts.append(Fact(
@@ -146,7 +176,7 @@ class MemoryStore:
             expires_at=_timestamp(now + RETENTION_PERIOD),
         ))
         self.save()
-        return handle
+        return MemoryWriteResult(handle)
 
     def search_memory(self, subject: str, query: str,
                       k: int = 3) -> list[str]:
@@ -168,6 +198,15 @@ class MemoryStore:
                 r"\w+", f"{fact.kind} {fact.text}".casefold()))
             score = len(query_terms & fact_terms)
             if score:
+                try:
+                    categories = screen_memory_text(fact.text)
+                except Exception:
+                    categories = ("classifier_error",)
+                if categories:
+                    record_privacy_event(
+                        self.privacy_events_path,
+                        "retrieval_excluded", categories)
+                    continue
                 scored.append((score, fact.text))
         scored.sort(key=lambda result: result[0], reverse=True)
         return [text for _, text in scored[:k]]

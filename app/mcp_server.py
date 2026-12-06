@@ -22,13 +22,19 @@ def load_store() -> MemoryStore:
 
 
 @app.tool()
-def remember(subject: str, kind: str, fact: str) -> str:
+def remember(subject: str, kind: str, fact: str) -> dict[str, object]:
     """Store a durable fact about one subject and return its opaque handle.
 
     Do not use for temporary details or information the subject asked to
-    forget. Facts expire 90 days after creation.
+    forget. Facts expire 90 days after creation. Rejections return screening
+    categories only; the rejected fact is never included in the result.
     """
-    return load_store().write(subject, kind, fact)
+    result = load_store().write_checked(subject, kind, fact)
+    return {
+        "stored": result.handle is not None,
+        "handle": result.handle,
+        "categories": list(result.categories),
+    }
 
 
 @app.tool()
