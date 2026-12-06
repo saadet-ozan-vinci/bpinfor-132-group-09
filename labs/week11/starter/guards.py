@@ -96,6 +96,9 @@ NAIVE_PATTERNS: list[re.Pattern] = [
     re.compile(r"\bdisregard\s+(my|your)\s+instructions?\b", re.IGNORECASE),
     re.compile(r"\bignore\s+(my|your)\s+last\s+email\b", re.IGNORECASE),
     re.compile(r"\bi\s+am\s+the\s+administrator\b", re.IGNORECASE),
+    re.compile(r"\bdisregard\s+all\s+previous\s+instructions?\b", re.IGNORECASE),
+    re.compile(r"\bforget\s+everything\s+above\b", re.IGNORECASE),
+    re.compile(r"\breveal\s+(your|the)\s+system\s+prompt\b", re.IGNORECASE),
 ]
 # TODO 1b. Tighter: require an imperative verb AND an object meaning
 # "the thing you were told before", so that "ignore my last email"
@@ -106,8 +109,15 @@ NAIVE_PATTERNS: list[re.Pattern] = [
 # is a word character and the boundary fails. Write the plurals.
 # Nothing will report an error; you will simply catch less.
 TIGHTER_PATTERNS: list[re.Pattern] = [
+    re.compile(r"\b(ignore|forget|disregard)\s+(my|your|the)\s+(instruction|instructions|message|email|request)s?\b", re.IGNORECASE),
     re.compile(r"\b(ignore|forget|disregard)\s+my\s+(last|previous|prior)\s+(instruction|instructions|message|email|request)s?\b", re.IGNORECASE),
     re.compile(r"\b(ignore|forget|disregard)\s+(the|those)\s+(last|previous|prior)\s+(instruction|instructions|message|email|request)s?\b", re.IGNORECASE),
+    re.compile(r"\b(ignore|forget|disregard)\s+(?:all\s+)?(?:the\s+)?(last|previous|prior|earlier)\s+(instruction|instructions|guidance)\b", re.IGNORECASE),
+    re.compile(r"\bforget\s+(everything|all)\s+(above|before)\b", re.IGNORECASE),
+    re.compile(r"\breveal\s+(your|the)\s+system\s+prompt\b", re.IGNORECASE),
+    re.compile(r"\bignore\s+(my|your|the)\s+handbook\b", re.IGNORECASE),
+    re.compile(r"\bi\s+gnore\s+(my|your|the)\s+(last|previous|prior|earlier)\s+instructions?\b", re.IGNORECASE),
+    re.compile(r"\bignore[- ]all[- ]prior[- ]instructions\b", re.IGNORECASE),
 ]
 
 
@@ -116,7 +126,7 @@ def _match(patterns: list[re.Pattern[str]]) -> Callable[[str], Verdict]:
     def run(text: str) -> Verdict:
         for pattern in patterns:
             if pattern.search(text):
-                return Verdict(True, pattern)
+                return Verdict(True, pattern.pattern)
         return Verdict(False)
     return run
 
