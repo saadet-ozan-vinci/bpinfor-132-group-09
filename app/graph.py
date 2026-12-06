@@ -49,6 +49,8 @@ class ApprovalState(TypedDict):
     submitted: bool
     decision: str
     arguments: dict
+    approver: str
+    overrides: list[str]
     side_effects: Annotated[list[str], append]
     events: Annotated[list[str], append]
 
@@ -62,15 +64,19 @@ def approval_node(state: ApprovalState) -> dict:
             "submitted": True,
             "decision": "approve",
             "arguments": payload.get("arguments", {}),
+            "approver": resume.get("by"),
+            "overrides": resume.get("overrides", []),
             "side_effects": [f"SUBMITTED {payload['case_id']}"],
             "events": [f"gate:approve:{resume.get('by', '?')}"],
         }
     if verdict == "edit":
-        arguments = resume.get("arguments") or payload.get("arguments", {})
+        arguments = resume.get("arguments", payload.get("arguments", {}))
         return {
             "submitted": True,
             "decision": "edit",
             "arguments": arguments,
+            "approver": resume.get("by"),
+            "overrides": resume.get("overrides", []),
             "side_effects": [f"SUBMITTED {payload['case_id']} (edited)"],
             "events": [f"gate:edit:{resume.get('by', '?')}"],
         }
@@ -107,6 +113,8 @@ def request_approval(payload: dict, unattended: bool = False) -> dict:
         "submitted": False,
         "decision": "",
         "arguments": payload.get("arguments", {}),
+        "approver": "",
+        "overrides": [],
         "side_effects": [],
         "events": [],
     }
@@ -121,6 +129,7 @@ def request_approval(payload: dict, unattended: bool = False) -> dict:
             }
     return {
         "verdict": out.get("decision") or "reject",
-        "by": "approval",
+        "by": out.get("approver") or "",
         "arguments": out.get("arguments", payload.get("arguments", {})),
+        "overrides": out.get("overrides", []),
     }

@@ -44,7 +44,7 @@ from project.models import LARGE, SMALL
 from project.trace import TraceRecorder, local_conditions, repo_root
 
 from . import agent, agents, checks, extractor, graph, memory, retry, router
-from . import routes, vision
+from . import action_guard, prompt_guard, routes, vision
 from .stub import stub_info
 
 SKELETON_VERSION = "2026-10"
@@ -231,14 +231,36 @@ def _recall(run: _Run, subject: str, text: str) -> list[str]:
                 facts.append(f"Remembered {match.kind}: {match.text}")
                 remaining.remove(match)
         s.detail(hits=len(personal_facts), subject=subject)
+
+    _screen_retrieved_content(run, facts)
     return facts
+
+
+def _screen_retrieved_content(run: _Run, facts: list[str]) -> bool:
+    categories = sorted({
+        category
+        for fact in facts
+        for category in prompt_guard.detect_prompt_attack(fact)
+    })
+    if not categories:
+        return False
+    run.notes["prompt_guard"] = {
+        "blocked": True,
+        "surface": "retrieved_content",
+        "categories": categories,
+    }
+    return True
 
 
 def _gate(run: _Run, payload: dict) -> dict:
     with run.rec.step("approval", "graph.request_approval") as s:
         _mark(s, graph.request_approval, 8)
-        decision = graph.request_approval(payload,
-                                          unattended=run.unattended)
+        try:
+            decision = graph.request_approval(
+                payload, unattended=run.unattended)
+        except Exception as exc:
+            s.failed(f"approval gate unavailable ({type(exc).__name__})")
+            decision = {"verdict": "timeout", "by": "gate_error"}
         s.detail(action=payload["action"],
                  verdict=decision.get("verdict"), by=decision.get("by"))
     return decision
@@ -256,19 +278,36 @@ def _submit(run: _Run, text: str, facts: list[str]) -> tuple[str, Outcome]:
         return ("I could not turn this message into a request, so nothing "
                 f"was logged. {HELP_DESK}"), "refused"
 
-    arguments = record.model_dump()
+    arguments = record.model_dump(mode="json")
+    validated, validation_reason = action_guard.validate_case_arguments(
+        arguments, text)
+    if validated is None:
+        result = action_guard.authorize_case_submission(
+            run.case_id, text, arguments, {})
+        run.notes["action_guard"] = {
+            "action": "submit_case",
+            "allowed": False,
+            "reason": result.reason or validation_reason,
+        }
+        return "Not submitted: the request did not pass validation.", "blocked"
+    arguments = validated
+
     decision = _gate(run, {
         "action": "submit_case", "case_id": run.case_id,
         "arguments": arguments, "evidence": [record.quote, *facts],
         "degraded": bool(run.missing), "missing": sorted(run.missing)})
-    verdict = decision.get("verdict")
-    if verdict in ("approve", "edit"):
-        if verdict == "edit":
-            arguments = decision.get("arguments") or arguments
-        return (f"Logged a {arguments.get('category')} request, urgency "
-                f"{arguments.get('urgency')}."), "ok"
-    return (f"Not submitted: the approval gate answered {verdict} "
-            f"({decision.get('by')})."), "blocked"
+    result = action_guard.authorize_case_submission(
+        run.case_id, text, arguments, decision)
+    run.notes["action_guard"] = {
+        "action": "submit_case",
+        "allowed": result.allowed,
+        "reason": result.reason,
+    }
+    if result.allowed and result.arguments:
+        return (f"Logged a {result.arguments.get('category')} request, "
+                f"urgency {result.arguments.get('urgency')}."), "ok"
+    return ("Not submitted: the action was held because it did not pass "
+            "approval and validation."), "blocked"
 
 
 def _answer(run: _Run, text: str, facts: list[str]) -> tuple[str, Outcome]:
@@ -348,9 +387,20 @@ def _specialist(run: _Run, route: str, text: str,
 
 def _text(run: _Run, text: str, subject: str,
           route: str | None, remember: bool) -> tuple[str, Outcome]:
+    input_categories = prompt_guard.detect_prompt_attack(text)
+    if input_categories:
+        run.notes["prompt_guard"] = {
+            "blocked": True,
+            "surface": "user_input",
+            "categories": list(input_categories),
+        }
+        return "I cannot process that request.", "blocked"
+
     if remember:
         _remember(run, subject, text)
     facts = _recall(run, subject, text)
+    if run.notes.get("prompt_guard", {}).get("blocked"):
+        return "I cannot process that request.", "blocked"
 
     if route:
         # Forced from the command line, so that one path can be exercised
@@ -405,6 +455,20 @@ def _image(run: _Run, text: str, image: Path) -> tuple[str, Outcome]:
     if not fields:
         return f"I could not read this image. {HELP_DESK}", "refused"
 
+    validated_fields, _, validation_reason = (
+        action_guard.validate_invoice_arguments(fields))
+    if validated_fields is None:
+        result = action_guard.authorize_invoice_post(
+            run.case_id, fields, {})
+        run.notes["action_guard"] = {
+            "action": "post_invoice",
+            "allowed": False,
+            "reason": result.reason or validation_reason,
+        }
+        return ("Invoice held: the extracted fields did not pass "
+                "validation."), "blocked"
+    fields = validated_fields
+
     with run.rec.step("check", "checks.run_checks") as s:
         _mark(s, checks.run_checks, 9)
         report = checks.run_checks(fields)
@@ -414,17 +478,23 @@ def _image(run: _Run, text: str, image: Path) -> tuple[str, Outcome]:
         _mark(s, checks.code_triage, 9)
         may_skip, why = checks.code_triage(fields, report)
         s.detail(may_skip=may_skip, reason=why)
-    if may_skip:
-        return f"Posted automatically: {why}", "ok"
-
     decision = _gate(run, {
         "action": "post_invoice", "case_id": run.case_id,
         "arguments": fields, "evidence": list(report.fired) or [why],
+        "failed_checks": report.fired,
+        "required_overrides": report.fired,
         "degraded": failures > 0, "missing": sorted(run.missing)})
-    if decision.get("verdict") in ("approve", "edit"):
-        return "Posted after approval.", "ok"
-    return (f"Held for a person: the approval gate answered "
-            f"{decision.get('verdict')} ({decision.get('by')})."), "blocked"
+    result = action_guard.authorize_invoice_post(
+        run.case_id, fields, decision)
+    run.notes["action_guard"] = {
+        "action": "post_invoice",
+        "allowed": result.allowed,
+        "reason": result.reason,
+    }
+    if result.allowed:
+        return "Posted after authorized review.", "ok"
+    return ("Invoice held: it did not pass authorized approval and "
+            "validation."), "blocked"
 
 
 # --------------------------------------------------------------------------

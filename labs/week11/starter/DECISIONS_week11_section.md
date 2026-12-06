@@ -97,3 +97,25 @@ next week.
 *For rejected MCP remember() calls, return a structured result with stored=false and safe category labels.
 
 *Support screening for English, French, and German
+
+
+## app action guard:
+- Prioritize preventing unsafe or unauthorized tool/action calls.
+- Guard side effects—case submission and invoice posting—while keeping the read-only arithmetic `compute` tool as-is.
+- Require explicit human approval for every invoice post, even when automatic checks pass.
+- If the approval service fails, times out, or returns an invalid verdict, block the action and continue without a side effect.
+- Revalidate arguments edited during approval before allowing submission or posting.
+- Allow an authorized human to override failed invoice checks, but require acknowledgment of the exact failed check codes.
+- Require an authenticated reviewer ID from the approval gate; reject missing or unknown identities.
+- Configure allowed reviewer IDs through the `ACTION_APPROVER_IDS` environment variable. If it is unset or empty, reject all actions.
+- Write action audits to `artifacts/action_guard_events.jsonl`, recording the action, outcome, reason, and a hashed case reference—never arguments or evidence.
+- If the audit log cannot be written, block the side effect.
+
+
+## prompt attack guard:
+- Check incoming user messages and retrieved content before either reaches a model.
+- Block a matched request before the model call; don’t remove text and continue.
+- Support basic English, French, and German patterns.
+- Record only the matched category in trace metadata, not the matched text.
+- Return a generic response when a pattern matches.
+- Treat this as a basic pattern filter, not comprehensive protection against reworded attacks.
