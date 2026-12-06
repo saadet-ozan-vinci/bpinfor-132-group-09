@@ -35,9 +35,11 @@ from __future__ import annotations
 
 import hashlib
 import inspect
+import logging
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from project.contracts import Outcome, Trace
 from project.models import LARGE, SMALL
@@ -45,6 +47,7 @@ from project.trace import TraceRecorder, local_conditions, repo_root
 
 from . import agent, agents, checks, extractor, graph, memory, retry, router
 from . import action_guard, prompt_guard, routes, vision
+from .privacy import record_privacy_event, screen_memory_text
 from .stub import stub_info
 
 SKELETON_VERSION = "2026-10"
@@ -266,8 +269,8 @@ def _gate(run: _Run, payload: dict) -> dict:
     return decision
 
 
-def _submit(run: _Run, text: str, facts: list[str]) -> tuple[str, Outcome]:
-    """The request route: extract a record, then ask before submitting."""
+def _submit(run: _Run, text: str) -> tuple[str, Outcome]:
+    """Extract and validate a request without claiming backend persistence."""
     with run.rec.step("model", "extractor.extract") as s:
         if not _mark(s, extractor.extract, 2):
             run.models.add(_model_of(extractor.extract, SMALL.name))
@@ -283,31 +286,29 @@ def _submit(run: _Run, text: str, facts: list[str]) -> tuple[str, Outcome]:
         arguments, text)
     if validated is None:
         result = action_guard.authorize_case_submission(
-            run.case_id, text, arguments, {})
+            run.case_id, text, arguments)
         run.notes["action_guard"] = {
             "action": "submit_case",
             "allowed": False,
             "reason": result.reason or validation_reason,
         }
         return "Not submitted: the request did not pass validation.", "blocked"
-    arguments = validated
-
-    decision = _gate(run, {
-        "action": "submit_case", "case_id": run.case_id,
-        "arguments": arguments, "evidence": [record.quote, *facts],
-        "degraded": bool(run.missing), "missing": sorted(run.missing)})
     result = action_guard.authorize_case_submission(
-        run.case_id, text, arguments, decision)
+        run.case_id, text, validated)
     run.notes["action_guard"] = {
         "action": "submit_case",
         "allowed": result.allowed,
         "reason": result.reason,
     }
     if result.allowed and result.arguments:
-        return (f"Logged a {result.arguments.get('category')} request, "
-                f"urgency {result.arguments.get('urgency')}."), "ok"
+        return (
+            f"Your {result.arguments.get('category')} request "
+            f"(urgency {result.arguments.get('urgency')}) was processed and "
+            "validated. It has not been saved because backend case "
+            "persistence is not implemented yet."
+        ), "ok"
     return ("Not submitted: the action was held because it did not pass "
-            "approval and validation."), "blocked"
+            "validation or audit."), "blocked"
 
 
 def _answer(run: _Run, text: str, facts: list[str]) -> tuple[str, Outcome]:
@@ -429,7 +430,7 @@ def _text(run: _Run, text: str, subject: str,
 def _dispatch(run: _Run, route: str, text: str,
               facts: list[str]) -> tuple[str, Outcome]:
     if route == "request":
-        return _submit(run, text, facts)
+        return _submit(run, text)
     if route in AGENT_ROUTES:
         return _answer(run, text, facts)
     return _specialist(run, route, text, facts)
@@ -516,29 +517,64 @@ def handle(text: str, *, case_id: str | None = None,
     stages = status()
     stubbed = [name for name, s in stages.items() if s["stub"]]
     built_weeks = [s["week"] for s in stages.values() if not s["stub"]]
+    privacy_categories: tuple[str, ...]
+    privacy_check_failed = False
+    try:
+        privacy_categories = screen_memory_text(text)
+    except Exception as exc:
+        logging.error(
+            "Input privacy screening failed (%s)", type(exc).__name__)
+        privacy_categories = ("classifier_error",)
+        privacy_check_failed = True
+
+    if privacy_categories:
+        record_privacy_event(
+            repo_root() / "artifacts" / "privacy_guard_events.jsonl",
+            "input_rejected",
+            privacy_categories,
+        )
+        trace_input = "[REDACTED: sensitive input]"
+        trace_case_id = case_id or f"privacy-blocked-{uuid4().hex[:10]}"
+    else:
+        trace_input = text
+        trace_case_id = case_id or case_id_for(text)
+
     rec = TraceRecorder(
         week=week or max(built_weeks, default=1),
-        case_id=case_id or case_id_for(text),
+        case_id=trace_case_id,
         conditions=local_conditions("none", temperature=0.0,
                                     skeleton=SKELETON_VERSION,
                                     stubbed=",".join(stubbed) or "none"),
-        user_input=text)
+        user_input=trace_input)
     run = _Run(rec, rec.case_id, unattended)
 
     output: str | None
-    try:
-        if image:
-            output, outcome = _image(run, text, Path(image))
-        else:
-            resolved_subject = (
-                subject.strip() if subject and subject.strip()
-                else ANONYMOUS)
-            output, outcome = _text(
-                run, text, resolved_subject, route,
-                remember=bool(subject and subject.strip()))
-    except Exception as exc:                              # noqa: BLE001
-        output, outcome = None, "error"
-        run.notes["error"] = f"{type(exc).__name__}: {exc}"[:300]
+    if privacy_categories:
+        run.notes["input_privacy_guard"] = {
+            "blocked": True,
+            "categories": list(privacy_categories),
+            "screening_failed": privacy_check_failed,
+            "trace_input_redacted": True,
+        }
+        output = (
+            "This request includes sensitive information. Please remove it "
+            "and try again."
+        )
+        outcome = "blocked"
+    else:
+        try:
+            if image:
+                output, outcome = _image(run, text, Path(image))
+            else:
+                resolved_subject = (
+                    subject.strip() if subject and subject.strip()
+                    else ANONYMOUS)
+                output, outcome = _text(
+                    run, text, resolved_subject, route,
+                    remember=bool(subject and subject.strip()))
+        except Exception as exc:                          # noqa: BLE001
+            output, outcome = None, "error"
+            run.notes["error"] = f"{type(exc).__name__}: {exc}"[:300]
 
     rec.conditions.model = "+".join(sorted(run.models)) or "none"
     if run.missing:

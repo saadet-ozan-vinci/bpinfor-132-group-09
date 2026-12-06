@@ -31,42 +31,39 @@ def _approve(by="reviewer-1", **extra):
     return {"verdict": "approve", "by": by, **extra}
 
 
-def test_case_submission_requires_configured_authorized_approver(
-    tmp_path, monkeypatch
-):
-    from app import action_guard
-
-    monkeypatch.setattr(action_guard, "AUDIT_PATH",
-                        tmp_path / "action_guard_events.jsonl")
-    monkeypatch.delenv("ACTION_APPROVER_IDS", raising=False)
-
-    result = authorize_case_submission(
-        "case-1", "My invoice is incorrect", _case_args(),
-        _approve())
-
-    assert not result.allowed
-    assert result.reason == "approver_config_missing"
-
-
-def test_case_edits_are_revalidated_against_source_and_audit_is_metadata_only(
+def test_validated_request_does_not_require_human_approval(
     tmp_path, monkeypatch
 ):
     from app import action_guard
 
     audit_path = tmp_path / "action_guard_events.jsonl"
     monkeypatch.setattr(action_guard, "AUDIT_PATH", audit_path)
-    monkeypatch.setenv("ACTION_APPROVER_IDS", "reviewer-1")
+    monkeypatch.delenv("ACTION_APPROVER_IDS", raising=False)
 
     result = authorize_case_submission(
-        "case-private", "My invoice is incorrect", _case_args(),
-        {
-            "verdict": "edit",
-            "by": "reviewer-1",
-            "arguments": {
-                **_case_args(),
-                "quote": "invented personal source text",
-            },
-        })
+        "case-1", "My invoice is incorrect", _case_args())
+
+    assert result.allowed
+    assert result.reason == "validated_request"
+    event = json.loads(audit_path.read_text(encoding="utf-8"))
+    assert event["action"] == "submit_case"
+    assert event["outcome"] == "allowed"
+    assert event["reason"] == "validated_request"
+
+
+def test_case_creation_requires_quote_from_source_and_audits_metadata_only(
+    tmp_path, monkeypatch
+):
+    from app import action_guard
+
+    audit_path = tmp_path / "action_guard_events.jsonl"
+    monkeypatch.setattr(action_guard, "AUDIT_PATH", audit_path)
+
+    result = authorize_case_submission(
+        "case-private",
+        "My invoice is incorrect",
+        {**_case_args(), "quote": "invented personal source text"},
+    )
 
     assert not result.allowed
     assert result.reason == "quote_not_in_source"
@@ -235,3 +232,69 @@ def test_approval_graph_preserves_reviewer_and_empty_edit(
     assert result["approver"] == "reviewer-1"
     assert result["arguments"] == {}
     assert result["overrides"] == []
+
+
+def test_request_route_processes_validated_request_without_approval(
+    tmp_path, monkeypatch
+):
+    from types import SimpleNamespace
+
+    from app import action_guard, pipeline
+    from app.extractor import ServiceRequest
+
+    class Span:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def detail(self, **_details):
+            return None
+
+        def tokens(self, *_tokens):
+            return None
+
+    class Recorder:
+        def step(self, *_args):
+            return Span()
+
+    monkeypatch.setattr(action_guard, "AUDIT_PATH",
+                        tmp_path / "action_guard_events.jsonl")
+    monkeypatch.setattr(
+        pipeline.extractor,
+        "extract",
+        lambda *_args, **_kwargs: (
+            ServiceRequest(
+                category="billing",
+                urgency="standard",
+                due_date=None,
+                quote="My invoice is incorrect",
+            ),
+            {},
+        ),
+    )
+    monkeypatch.setattr(
+        pipeline, "_gate",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError("case creation should not require approval")),
+    )
+    run = SimpleNamespace(
+        rec=Recorder(),
+        models=set(),
+        client=object(),
+        case_id="case-direct",
+        notes={},
+        missing=[],
+    )
+
+    output, outcome = pipeline._submit(
+        run, "My invoice is incorrect")
+
+    assert outcome == "ok"
+    assert output == (
+        "Your billing request (urgency standard) was processed and "
+        "validated. It has not been saved because backend case persistence "
+        "is not implemented yet."
+    )
+    assert run.notes["action_guard"]["allowed"]

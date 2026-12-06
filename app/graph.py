@@ -1,9 +1,9 @@
 """Stage: the human approval gate. Replaced in week 8.
 
-Week 8 gates exactly one step, the irreversible one, with a LangGraph
-`interrupt` and a checkpoint that a second process resumes. In this
-application the irreversible step is submitting a case, and it reaches the
-gate through one function:
+Week 8 gates invoice posting, the irreversible step, with a LangGraph
+`interrupt` and a checkpoint that a second process resumes. Creating a
+service request is a validated, non-destructive write and does not use this
+gate. Invoice posting reaches the gate through one function:
 
     request_approval(payload: dict, unattended: bool) -> dict
 
@@ -18,8 +18,8 @@ application. Nobody is there to answer, so your gate must return what week
 8 decided an unanswered approval does after its timeout, immediately,
 instead of waiting for a human who is not coming.
 
-Until you wire yours in, the gate refuses every submission. That is the
-safe default for a stub, and it means nothing irreversible can happen.
+Until you wire yours in, the gate refuses every invoice post. That is the
+safe default for a stub, and it means no invoice is posted automatically.
 
 This is a stage you write rather than copy, because week 8's graph runs over
 its own toy tools. Take your `submit` node from `labs/week08/starter/graph.py`

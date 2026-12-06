@@ -100,7 +100,7 @@ def record_privacy_event(
     path: Path,
     action: str,
     categories: tuple[str, ...],
-) -> None:
+) -> bool:
     """Append category/count metadata without recording memory content."""
     timestamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
     try:
@@ -116,3 +116,5 @@ def record_privacy_event(
     except OSError as exc:
         logging.error(
             "Could not write privacy guard event (%s)", type(exc).__name__)
+        return False
+    return True

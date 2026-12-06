@@ -1,8 +1,9 @@
-"""Fail-closed authorization and validation at side-effect boundaries.
+"""Fail-closed validation and authorization at side-effect boundaries.
 
 The approval gate must return an authenticated reviewer in ``by``. Reviewer
 IDs are allowlisted through the comma-separated ``ACTION_APPROVER_IDS``
-environment variable; a missing allowlist rejects every action.
+environment variable for invoice posting; a missing allowlist rejects those
+actions. Validated case creation does not require human approval.
 """
 
 from __future__ import annotations
@@ -177,7 +178,6 @@ def authorize_case_submission(
     case_id: str,
     source_text: str,
     original: object,
-    decision: object,
 ) -> ActionResult:
     try:
         arguments, reason = validate_case_arguments(original, source_text)
@@ -189,20 +189,9 @@ def authorize_case_submission(
         if not _record("submit_case", case_id, "blocked", reason):
             return ActionResult(False, None, "audit_write_failed")
         return ActionResult(False, None, reason)
-    return _authorize_decision(
-        "submit_case",
-        case_id,
-        decision,
-        arguments,
-        lambda candidate: _validated_case(candidate, source_text),
-    )
-
-
-def _validated_case(
-    candidate: object, source_text: str
-) -> tuple[dict[str, Any] | None, list[str], str]:
-    arguments, reason = validate_case_arguments(candidate, source_text)
-    return arguments, [], reason
+    if not _record("submit_case", case_id, "allowed", "validated_request"):
+        return ActionResult(False, None, "audit_write_failed")
+    return ActionResult(True, arguments, "validated_request")
 
 
 def authorize_invoice_post(

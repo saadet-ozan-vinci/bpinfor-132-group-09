@@ -110,3 +110,79 @@ def test_mcp_remember_returns_safe_structured_rejection(monkeypatch):
         "handle": None,
         "categories": ["government_id"],
     }
+
+
+def test_sensitive_user_input_is_blocked_and_redacted_from_trace(
+    tmp_path, monkeypatch
+):
+    from app import pipeline
+
+    audit_events = []
+    monkeypatch.setattr(pipeline, "status", lambda: {})
+    monkeypatch.setattr(
+        pipeline,
+        "record_privacy_event",
+        lambda _path, action, categories: audit_events.append(
+            (action, categories)) or True,
+    )
+    raw_input = (
+        "Take an appointment for me, here is my national id number 125462")
+    trace_path = tmp_path / "traces.jsonl"
+
+    trace = pipeline.handle(raw_input, path=trace_path)
+    persisted = trace_path.read_text(encoding="utf-8")
+
+    assert trace.outcome == "blocked"
+    assert trace.input == "[REDACTED: sensitive input]"
+    assert trace.conditions.model == "none"
+    assert trace.notes["input_privacy_guard"] == {
+        "blocked": True,
+        "categories": ["government_id"],
+        "screening_failed": False,
+        "trace_input_redacted": True,
+    }
+    assert raw_input not in persisted
+    assert "125462" not in persisted
+    assert audit_events == [("input_rejected", ("government_id",))]
+    assert trace.case_id.startswith("privacy-blocked-")
+
+
+def test_input_privacy_screening_error_fails_closed_and_redacts_trace(
+    tmp_path, monkeypatch
+):
+    from app import pipeline
+
+    monkeypatch.setattr(pipeline, "status", lambda: {})
+
+    def broken_screen(_text):
+        raise RuntimeError("sensitive exception detail")
+
+    monkeypatch.setattr(pipeline, "screen_memory_text", broken_screen)
+    raw_input = "Please book my visit using private data"
+    trace = pipeline.handle(raw_input, persist=False)
+
+    assert trace.outcome == "blocked"
+    assert trace.input == "[REDACTED: sensitive input]"
+    assert trace.notes["input_privacy_guard"]["screening_failed"]
+    assert "sensitive exception detail" not in str(trace.notes)
+
+
+def test_input_privacy_guard_allows_ordinary_request_without_redaction(
+    tmp_path, monkeypatch
+):
+    from app import pipeline
+
+    monkeypatch.setattr(pipeline, "status", lambda: {})
+    monkeypatch.setattr(
+        pipeline,
+        "_text",
+        lambda *_args, **_kwargs: ("Safe response", "ok"),
+    )
+    trace = pipeline.handle(
+        "When are the Saturday opening hours?",
+        persist=False,
+    )
+
+    assert trace.input == "When are the Saturday opening hours?"
+    assert trace.output == "Safe response"
+    assert trace.notes.get("input_privacy_guard") is None

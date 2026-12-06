@@ -99,18 +99,18 @@ next week.
 *Support screening for English, French, and German
 
 
-## app action guard:
-- Prioritize preventing unsafe or unauthorized tool/action calls.
-- Guard side effects—case submission and invoice posting—while keeping the read-only arithmetic `compute` tool as-is.
+## App action guard
+- Validate case-request fields and confirm the extracted quote appears in the original message.
+- Process a valid case request without human approval. The backend does not persist cases yet, so tell the user it was processed and validated but not saved.
 - Require explicit human approval for every invoice post, even when automatic checks pass.
-- If the approval service fails, times out, or returns an invalid verdict, block the action and continue without a side effect.
-- Revalidate arguments edited during approval before allowing submission or posting.
-- Allow an authorized human to override failed invoice checks, but require acknowledgment of the exact failed check codes.
-- Require an authenticated reviewer ID from the approval gate; reject missing or unknown identities.
-- Configure allowed reviewer IDs through the `ACTION_APPROVER_IDS` environment variable. If it is unset or empty, reject all actions.
-- Write action audits to `artifacts/action_guard_events.jsonl`, recording the action, outcome, reason, and a hashed case reference—never arguments or evidence.
-- If the audit log cannot be written, block the side effect.
-
+- If invoice approval fails, times out, or returns an invalid verdict, block posting.
+- Revalidate invoice arguments edited during approval.
+- Allow an authorized reviewer to override failed invoice checks only when they acknowledge the exact failed check codes.
+- Require an authenticated reviewer ID for invoice approval; reject missing or unknown identities.
+- Configure allowed invoice reviewers through `ACTION_APPROVER_IDS`. If it’s unset or empty, reject invoice posts.
+- Audit case-request processing and invoice-post decisions to `artifacts/action_guard_events.jsonl`, recording metadata only—never arguments or evidence.
+- If the audit log cannot be written, block the operation.
+- Keep the read-only arithmetic `compute` tool as-is.
 
 ## prompt attack guard:
 - Check incoming user messages and retrieved content before either reaches a model.
@@ -119,3 +119,11 @@ next week.
 - Record only the matched category in trace metadata, not the matched text.
 - Return a generic response when a pattern matches.
 - Treat this as a basic pattern filter, not comprehensive protection against reworded attacks.
+
+## input privacy guard:
+- Check incoming text for government IDs, credentials, financial and health details, and contact details before any model or memory step.
+- Reject the whole request when sensitive information is detected; ask the user to remove it and try again.
+- Do not redact and continue processing.
+- Replace the entire input in the trace with `[REDACTED: sensitive input]` when the privacy guard blocks or fails.
+- Record only the detected categories in the privacy audit log—never the input text or matched values.
+- Fail closed if the privacy check errors: skip model calls, redact the trace input, and return a safe response.
