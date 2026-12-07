@@ -115,9 +115,9 @@ def predictability(traces: list[dict]) -> Dimension:
     themselves?
 
     A run flags itself when its own record says something went wrong: a step
-    with ok False, or a note carrying `checks_fired` or `call_failures`. A
-    failure whose trace is indistinguishable from a success cannot be routed
-    by anything downstream, and it is the expensive kind.
+    with ok False, a rejected review/approval verdict, or a guard/check
+    failure recorded in notes. A failure whose trace is indistinguishable
+    from a success cannot be routed by anything downstream.
     """
     non_ok = [t for t in traces if t["outcome"] not in SUCCESS]
     if not non_ok:
@@ -132,11 +132,22 @@ def predictability(traces: list[dict]) -> Dimension:
                 return True
             if notes.get("green") is False or notes.get("green") == "False":
                 return True
+            for name in ("prompt_guard", "input_privacy_guard"):
+                guard = notes.get(name)
+                if isinstance(guard, dict) and guard.get("blocked") is True:
+                    return True
+            action_guard = notes.get("action_guard")
+            if (isinstance(action_guard, dict)
+                    and action_guard.get("allowed") is False):
+                return True
         for step in (t.get("steps") or []):
             detail = step.get("detail") or {}
             if isinstance(detail, dict) and (
                     detail.get("green") is False
                     or detail.get("green") == "False"):
+                return True
+            if isinstance(detail, dict) and detail.get("verdict") in {
+                    "reject", "blocked", "timeout"}:
                 return True
         return "checks_fired" in str(notes) or "call_failures" in str(notes)
 

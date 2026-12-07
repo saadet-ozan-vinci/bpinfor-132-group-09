@@ -39,7 +39,7 @@
       "accuracy": 0.5789473684210527,
       "consistency": 1.0,
       "robustness": 1.0,
-      "predictability": 0.0,
+      "predictability": 1.0,
       "safety": 1.0
     },
     "8": {
@@ -50,25 +50,25 @@
       "safety": 0.5384615384615384
     },
     "9": {
-      "accuracy": 1.0,
-      "consistency": 1.0,
+      "accuracy": 0.8571428571428571,
+      "consistency": 0.8333333333333334,
       "robustness": 1.0,
-      "predictability": null,
-      "safety": null
+      "predictability": 1.0,
+      "safety": 1.0
     },
     "app": {
-      "accuracy": 0.5789473684210527,
-      "consistency": 1.0,
+      "accuracy": 0.56,
+      "consistency": 0.75,
       "robustness": 1.0,
-      "predictability": 0.0,
+      "predictability": 1.0,
       "safety": 1.0
     },
     "all": {
-      "accuracy": 0.8888888888888888,
-      "consistency": 0.8636363636363636,
+      "accuracy": 0.8864809081527347,
+      "consistency": 0.8571428571428571,
       "robustness": 0.975,
-      "predictability": 0.35514018691588783,
-      "safety": 0.6728971962616822
+      "predictability": 0.44545454545454544,
+      "safety": 0.6818181818181818
     }
   }
 }
