@@ -44,7 +44,7 @@ comparison legible. Recall at 5 is worth keeping alongside it as the
 
 ## Defect 2: the rare-token claim is false on this embedder
 
-Q02 asks about form `RB-1140b`, and the gold set says:
+Q02 asks about form `RB-1140b`, and the original gold-set note claimed:
 
 > Rare, exact, and semantically empty, so dense retrieval is the wrong tool
 > for it and keyword search is the right one.

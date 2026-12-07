@@ -70,10 +70,12 @@ GOLD: list[GoldQuestion] = [
         "I have been asked to fill in form RB-1140b. What is it for?",
         ("RB-VIGNETTE::How to apply",),
         ("rare-token",),
-        "The query carries the string RB-1140b. Rare, exact, and "
-        "semantically empty, so dense retrieval is the wrong tool for it "
-        "and keyword search is the right one. Note that a superseded page "
-        "carries the near-identical string RB-1140a.",
+        "The query carries the rare exact string RB-1140b. In the recorded "
+        "Week 7 measurement, dense retrieval ranks the gold section first "
+        "and keyword search ranks it fourth, contrary to the expectation "
+        "that keyword search would do better. This result is specific to "
+        "this corpus, embedder, and configuration; a superseded page carries "
+        "the near-identical string RB-1140a.",
     ),
     GoldQuestion(
         "Q03",

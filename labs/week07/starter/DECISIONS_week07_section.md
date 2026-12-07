@@ -38,8 +38,8 @@ carry information across chunk boundaries making everything more flexible withou
 
 ### 4. Good pipeline, or easy task?
 
-[Ten of eleven questions rank the gold chunk first. Say which of the two
-that is evidence for. One sentence, and be honest.]
+Ten of eleven questions ranking the gold chunk first is evidence that this question set is relatively easy for this pipeline,
+not proof that the pipeline will work well on harder tasks.
 
 ### 5. The question that fails on both
 
@@ -53,18 +53,14 @@ a good idea to divide the query into two and try to answer each one separately. 
 
 ### 6. The gold-set correction
 
-The note said: [ ]
+The note said: “Rare, exact, and semantically empty, so dense retrieval is the wrong tool for it and keyword search is the right one.”
 
-My measurement said: [ ]
+My measurement said: “For Q02, dense retrieval ranked the gold chunk 1st and keyword search ranked it 4th.”
 
-The corrected note:
+The corrected note: “In this run, dense retrieval ranked the gold chunk higher than keyword search. This result is specific to this corpus, embedder, and configuration; it does not prove that dense retrieval will always perform better for rare tokens.”
 
-[...]
-
-[What it cost you to find this: one measurement. What it would have cost to
-not find it: a stretch exercise built on a false premise, and a term in
-which nobody noticed.]
+It took one measurement to find the incorrect claim. Without checking, I might have built the stretch exercise on an assumption the results did not support.
 
 ### Deferred
 
-[Anything you did not get to, and why.]
+Nothing.
