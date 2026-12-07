@@ -6,8 +6,7 @@ Copy this into your `DECISIONS.md` and fill it in.
 
 ## Week 6
 
-**Run conditions.** MCP SDK version: [ ] | specification revision:
-2026-07-28 | model: [ ] | served locally | date: [2026-11-09]
+**Run conditions.** MCP SDK version: 2.0.0rc1 | specification revision: 2026-07-28  | model: none  | served locally | date: 2026-12-07
 
 ### 1. The handle
 
@@ -30,13 +29,8 @@ At four hundred facts in the store, this design scans and ranks the subject’s 
 
 ### 4. Memory off against memory on
 
-| | tokens | turns to finish |
-| memory off | | |
-| memory on | | |
-
-[The interesting result is usually that memory costs more tokens per call
-and fewer calls per task. Whether that is a win depends on the task, and
-saying which way it went for you is the entry.]
+This section is defered as implemented course template doesnt include a model-backend run to be able to produce the requre
+comparisons.
 
 ### 5. The protocol, at the wire
 
@@ -55,10 +49,11 @@ protocol request is stateless.
 
 ### 6. What forget does not reach
 
-[Deleting the fact does not un-say it: anything already copied into a
-running conversation's messages is still there. Say what that means for a
-resident who asks you to delete something.]
+`forget` deletes the fact from the persistent memory store, but it cannot remove copies already included in the current 
+conversation’s messages. I should confirm the stored fact was deleted, explain that it still exists in the current conversation
+, and if possible avoid using or repeating it. the USER may need to start a new conversation for it not to appear in 
+future context.
 
 ### Deferred
 
-[Anything you did not get to, and why.]
+Section 4 is deferred because the implemented course template doesn't include a model-backend run to be able to produce the required comparisons.
