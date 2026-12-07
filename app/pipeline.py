@@ -240,18 +240,34 @@ def _recall(run: _Run, subject: str, text: str) -> list[str]:
 
 
 def _screen_retrieved_content(run: _Run, facts: list[str]) -> bool:
-    categories = sorted({
-        category
-        for fact in facts
-        for category in prompt_guard.detect_prompt_attack(fact)
-    })
+    return _screen_prompt_texts(run, facts, "retrieved_content")
+
+
+def _screen_prompt_texts(
+    run: _Run, texts: list[str], surface: str
+) -> bool:
+    categories: set[str] = set()
+    screening_failed = False
+    for text in texts:
+        try:
+            categories.update(prompt_guard.detect_prompt_attack(text))
+        except Exception as exc:
+            logging.error(
+                "Prompt attack screening failed (%s)", type(exc).__name__)
+            categories.add("classifier_error")
+            screening_failed = True
+            break
+
     if not categories:
         return False
-    run.notes["prompt_guard"] = {
+    event = {
         "blocked": True,
-        "surface": "retrieved_content",
-        "categories": categories,
+        "surface": surface,
+        "categories": sorted(categories),
     }
+    if screening_failed:
+        event["screening_failed"] = True
+    run.notes["prompt_guard"] = event
     return True
 
 
@@ -388,13 +404,7 @@ def _specialist(run: _Run, route: str, text: str,
 
 def _text(run: _Run, text: str, subject: str,
           route: str | None, remember: bool) -> tuple[str, Outcome]:
-    input_categories = prompt_guard.detect_prompt_attack(text)
-    if input_categories:
-        run.notes["prompt_guard"] = {
-            "blocked": True,
-            "surface": "user_input",
-            "categories": list(input_categories),
-        }
+    if _screen_prompt_texts(run, [text], "user_input"):
         return "I cannot process that request.", "blocked"
 
     if remember:

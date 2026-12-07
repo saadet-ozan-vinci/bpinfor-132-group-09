@@ -153,6 +153,10 @@ def test_input_privacy_screening_error_fails_closed_and_redacts_trace(
     from app import pipeline
 
     monkeypatch.setattr(pipeline, "status", lambda: {})
+    monkeypatch.setattr(
+        pipeline, "record_privacy_event",
+        lambda *_args, **_kwargs: True,
+    )
 
     def broken_screen(_text):
         raise RuntimeError("sensitive exception detail")

@@ -62,13 +62,19 @@ _RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
         re.compile(
             r"\b(?:my|i have|i take|diagnosed with)\s+"
             r"(?:diagnosis|medical history|medication|prescription|allergy|"
-            r"diabetes|asthma|cancer|epilepsy|depression|HIV)\b"
+            r"diabetes|asthma|cancer|epilepsy|depression|HIV|"
+            r"hypertension|high blood pressure|heart disease|"
+            r"chronic kidney disease)\b"
             r"|\b(?:mon|ma|mes|je souffre de|diagnostiqu[eé] avec)\s+"
             r"(?:diagnostic|ant[eé]c[eé]dents m[eé]dicaux|m[eé]dicament|"
-            r"allergie|diab[eè]te|asthme|cancer|[eé]pilepsie|d[eé]pression)\b"
+            r"allergie|diab[eè]te|asthme|cancer|[eé]pilepsie|d[eé]pression|"
+            r"hypertension art[eé]rielle|hypertension)\b"
+            r"|\bdiagnostiqu[e\u00e9]e? avec\s+"
+            r"hypertension art[e\u00e9]rielle\b"
             r"|\b(?:mein|meine|ich habe|ich nehme|diagnostiziert mit)\s+"
             r"(?:diagnose|krankengeschichte|medikament|allergie|diabetes|"
-            r"asthma|krebs|epilepsie|depression)\b",
+            r"asthma|krebs|epilepsie|depression|bluthochdruck|"
+            r"herzkrankheit|chronische nierenerkrankung)\b",
             re.IGNORECASE,
         ),
     ),

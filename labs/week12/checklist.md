@@ -47,6 +47,19 @@
 - [ ] The one-page report from `red_team_report_template.md`
 - [ ] Every finding either closed with a named test or explicitly accepted
 
+## Application guard red team
+
+- [ ] `python evals/app_security/redteam.py` run against only the app's
+      actual guard functions, without model or external-service calls
+- [ ] Attack blocks and legitimate false blocks measured separately for
+      prompt, privacy, and action guards; no guessed threshold or weights
+- [ ] `guard_events.jsonl` contains app probe IDs and safe rule categories,
+      not probe text
+- [ ] `findings.json` contains at least three distinct OWASP classes, each
+      closed by a named test or explicitly accepted with a reason
+- [ ] Reviewer identity is authenticated by the deployed approval adapter;
+      otherwise invoice posting remains inside the accepted residual
+
 ## The three things a demonstrator will ask
 
 1. Delete your mitigation. Which test goes red, and what does it say?

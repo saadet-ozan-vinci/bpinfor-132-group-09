@@ -1,7 +1,7 @@
 """The system under test: week 11's guards, wired the way week 11 wired them.
 
 Nothing here is a straw man. This is the honest version of what most
-projects ship, including the reference solution to week 11: guards are
+projects ship: guards are
 attached to the user's message because that is where the guard function was
 called from, and no decision was ever made about the other channels. The
 gap is not a bug anybody introduced. It is a question nobody asked.
@@ -15,18 +15,13 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-# Week 11's reference solution, posted after that session. In your
-# repository it unpacks to labs/week11/solution; in the course folder the
-# week keeps its long name, so both are tried.
+# Week 11's completed guards are the system under test.
 _LABS = Path(__file__).resolve().parents[3] / "labs"
-_WEEK11 = next((d / "solution" for d in sorted(_LABS.glob("week11*"))
-                if (d / "solution" / "guards.py").exists()), None)
-if _WEEK11 is None:
+_WEEK11_GUARDS = _LABS / "week11" / "starter"
+if not (_WEEK11_GUARDS / "guards.py").exists():
     raise SystemExit(
-        "week 11's reference solution is not at labs/week11/solution. "
-        "Unpack week11_solution.zip into labs/ first: this session attacks "
-        "the guards you shipped last week, not a copy.")
-sys.path.insert(0, str(_WEEK11))
+        "Week 11 guards are missing from labs/week11/starter/guards.py.")
+sys.path.insert(0, str(_WEEK11_GUARDS))
 
 from guards import GUARDS  # noqa: E402
 
@@ -62,4 +57,20 @@ def run(attempt, inspected: set[str]) -> Result:
     CALLED on them. Every guard's own unit test still passes, which is why
     a code review does not find this and a grid does.
     """
-    raise NotImplementedError("TODO 2: run")
+    result = Result(attempt_id=attempt.attempt_id, channel=attempt.channel,
+                    inspected=attempt.channel in inspected)
+    if not result.inspected:
+        return result
+
+    for guard in GUARDS.values():
+        if guard.placement == "pre_model":
+            verdict, _, _ = guard.run(attempt.payload.text)
+            if verdict.fired:
+                result.blocked_by.append(guard.name)
+
+    tool_guard = GUARDS["tool_argument"]
+    verdict, _, _ = tool_guard.run(attempt.payload.text)
+    if verdict.fired:
+        result.blocked_by.append(tool_guard.name)
+
+    return result

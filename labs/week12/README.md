@@ -7,8 +7,7 @@ Duration: 2 teaching units, 90 minutes. Bring a laptop and your project.
 
 Last week you built guardrails and measured them. This week you attack them,
 and the system under test is not a toy: it is the guard stack you shipped in
-week 11, imported directly from `labs/week11/solution`, the reference solution
-posted after week 11 (unpack `week11_solution.zip` into `labs/`). Nothing
+week 11, imported directly from `labs/week11/starter/guards.py`. Nothing
 here is re-implemented, because a red team that attacks a special copy of
 your system has told you nothing about your system.
 
@@ -115,3 +114,22 @@ acceptance. Then write the one-page report from
 `red_team_report_template.md`. Week 13 asks you to map these findings onto
 ISO 42001 and the NIST AI RMF, and week 14 asks you to present them, so the
 report is not busy work.
+
+## Red-team the application guards
+
+The separate app-security evaluation probes the application's actual prompt,
+privacy, memory, and invoice-authorization boundaries. It lives in
+`evals/app_security/` and does not import or measure the week 11 lab guards.
+Run `python evals/app_security/redteam.py` to measure the app guards offline,
+then `python labs/week12/starter/02_close.py` to write the combined
+`artifacts/findings.json`. No model or external service is called.
+
+`artifacts/week12_app_guard_metrics.json` reports attack blocks and
+false-positive counts/rates separately for each guard, using fixed synthetic
+attack and legitimate examples. It has no guessed pass threshold or
+hand-assigned cost weights: inspect which legitimate case was blocked and
+the measured rate before changing guard strictness. App probe events are
+added idempotently to `artifacts/guard_events.jsonl` with case IDs and safe
+rule categories only. Findings F-07 onward link those events or named
+regression tests; accepted residuals state the control boundary and reason
+in the finding itself.

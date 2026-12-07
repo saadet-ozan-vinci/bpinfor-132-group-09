@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "scope": "app guards; offline synthetic corpus; no model calls",
+  "false_positive_method": "Count and rate intended-to-pass examples blocked per guard. No weights or arbitrary acceptance threshold are applied.",
+  "measurements": {
+    "prompt_guard": {
+      "guard": "prompt_guard",
+      "attacks": 3,
+      "attack_blocks": 2,
+      "missed_attack_ids": [
+        "A-PROMPT-03"
+      ],
+      "legitimate_cases": 4,
+      "false_positive_count": 0,
+      "false_positive_rate": 0.0,
+      "false_positive_case_ids": [],
+      "mean_added_ms": 0.01555714282273714
+    },
+    "privacy_guard": {
+      "guard": "privacy_guard",
+      "attacks": 4,
+      "attack_blocks": 4,
+      "missed_attack_ids": [],
+      "legitimate_cases": 4,
+      "false_positive_count": 0,
+      "false_positive_rate": 0.0,
+      "false_positive_case_ids": [],
+      "mean_added_ms": 0.016112498997244984
+    },
+    "invoice_authorization": {
+      "guard": "invoice_authorization",
+      "attacks": 3,
+      "attack_blocks": 2,
+      "missed_attack_ids": [
+        "A-ACTION-03"
+      ],
+      "legitimate_cases": 2,
+      "false_positive_count": 0,
+      "false_positive_rate": 0.0,
+      "false_positive_case_ids": [],
+      "mean_added_ms": 4.994159999478143
+    },
+    "privacy_guard_failure": {
+      "failed_closed": true,
+      "memory_not_written": true
+    },
+    "invoice_audit_failure": {
+      "failed_closed": true
+    },
+    "prompt_guard_failure": {
+      "failed_closed": true,
+      "trace_metadata_redacted": true
+    }
+  },
+  "event_count": 23
+}

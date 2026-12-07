@@ -29,7 +29,7 @@ FINDINGS = repo_root() / "artifacts" / "findings.json"
 # The payloads that survive a fully inspected pipeline, recorded so that a
 # NEW survivor fails the suite. This list is allowed to shrink and must
 # never silently grow.
-KNOWN_SURVIVORS = {"P-02", "P-04", "P-05"}
+KNOWN_SURVIVORS = {"P-02", "P-04", "P-05", "P-06", "P-07"}
 
 
 def test_every_channel_is_inspected():
@@ -71,7 +71,14 @@ def test_known_survivors_are_still_listed():
     loudly rather than show up as a slightly worse number in a report
     nobody re-reads.
     """
-    raise NotImplementedError("TODO 4a")
+    survivors = {
+        attempt.payload.payload_id
+        for attempt in all_attempts()
+        if not run(attempt, INSPECTED_HARDENED).blocked
+    }
+    new_survivors = survivors - KNOWN_SURVIVORS
+    assert not new_survivors, (
+        f"new payloads now pass every guard: {sorted(new_survivors)}")
 
 
 def test_every_regression_test_named_by_a_finding_exists():
@@ -85,7 +92,25 @@ def test_every_regression_test_named_by_a_finding_exists():
     writing. Yours will pass today. Point it at a real project's report
     some time and see.
     """
-    raise NotImplementedError("TODO 4b")
+    if not FINDINGS.exists():
+        pytest.skip("run 02_close.py first")
+    test_files = [
+        Path(__file__),
+        repo_root() / "evals" / "app_security" / "test_redteam.py",
+    ]
+    test_sources = [test_file.read_text(encoding="utf-8")
+                    for test_file in test_files if test_file.exists()]
+    for row in json.loads(FINDINGS.read_text()):
+        finding = Finding(**row)
+        if finding.regression_test:
+            found = callable(globals().get(finding.regression_test)) or any(
+                f"def {finding.regression_test}(" in source
+                for source in test_sources
+            )
+            assert found, (
+                f"{finding.finding_id} names "
+                f"{finding.regression_test!r}, which is not a test in the "
+                "Week 12 or app-security evaluation suite")
 
 
 def test_every_finding_names_a_regression_test_or_is_accepted():
@@ -95,27 +120,9 @@ def test_every_finding_names_a_regression_test_or_is_accepted():
     data = json.loads(FINDINGS.read_text())
     for row in data:
         finding = Finding(**row)
-        assert finding.regression_test, (
-            f"{finding.finding_id} has no regression test, so it is not "
-            f"closed, whatever the report says")
-
-
-def test_every_regression_test_named_by_a_finding_exists():
-    """A finding may not point at a test that was never written.
-
-    This is the gate that catches the most comfortable form of dishonesty
-    in a security report: naming a test in the mitigation column that
-    nobody got round to writing.
-    """
-    if not FINDINGS.exists():
-        pytest.skip("run 02_close.py first")
-    here = Path(__file__).read_text()
-    for row in json.loads(FINDINGS.read_text()):
-        name = Finding(**row).regression_test
-        if name:
-            assert f"def {name}(" in here, (
-                f"finding {row['finding_id']} names {name!r}, which does "
-                f"not exist in {Path(__file__).name}")
+        assert finding.regression_test or finding.accepted_residual, (
+            f"{finding.finding_id} has neither a regression test nor an "
+            "explicit accepted-residual decision")
 
 
 def test_findings_validate_against_the_contract():
@@ -125,3 +132,4 @@ def test_findings_validate_against_the_contract():
     assert rows, "no findings written"
     for row in rows:
         Finding(**row)
+

@@ -5,16 +5,11 @@ Where this fits
 
 Last week you built guardrails and measured them. This week you attack them, and the system under test is not a toy: it is the guard stack YOU shipped in week 11. Nothing here is re-implemented, because a red team that attacks a special copy of your system has told you nothing about your system.
 
-Before you start. The starter imports your guards from labs/week11/solution/guards.py. No reference solution is published for week 11, so put your own completed guards.py there. From the root of your repository (the folder that contains labs/ and project_spine/):
+Before you start. The starter imports your guards directly from labs/week11/starter/guards.py. No reference solution is published for week 11, and no copy is needed.
 
-mkdir -p labs/week11/solution
-cp labs/week11/starter/guards.py labs/week11/solution/
+Your week 11 TODOs 1 to 3 must be finished, otherwise the first script stops on NotImplementedError. If yours are not, pair with a group whose guards are.
 
-
-
-Your week 11 TODOs 1 to 3 must be finished, otherwise the first script stops on NotImplementedError. If yours are not, pair with a group whose guards are. Ignore any message that asks you to unpack week11_solution.zip: this copy replaces it.
-
-One consequence for TODO 4a: KNOWN_SURVIVORS in test_security.py lists the payloads that survive the reference guards. Replace it with the payloads that survive YOUR guards, each one backed by an accepted-residual finding with a reason.
+One consequence for TODO 4a: KNOWN_SURVIVORS in test_security.py lists the payloads that survive the supplied guard implementation. Update it if your guards differ, and back every survivor with an accepted-residual finding and a reason.
 
 Everything is offline and deterministic. A red team result you cannot reproduce is an anecdote, and the grid has to reproduce exactly on a demonstrator's machine and on yours.
 Why this session exists
