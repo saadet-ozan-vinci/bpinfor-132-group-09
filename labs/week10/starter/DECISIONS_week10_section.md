@@ -8,8 +8,7 @@ figure needs to say which runs it covers and when they were recorded.
 
 ## Conditions
 
-- Traces covered: how many, from which weeks, recorded when: 916 traces; weeks 1, 2, 3, 4, 5, 6; recorded from 2026-09-16 
-to 2026-11-09
+- Traces covered: 963 traces from weeks 1–6 and 8–9, recorded from 2026-09-16 to 2026-11-09. The 19 `app` traces are the same application runs shown under week 6, so they are not counted twice in the total.
 - Judge model and version: qwen3:4b-instruct through ollama 0.6.3
 - Judge threshold: 0.5
 - Harness versions (deepeval, ragas, pytest):DeepEval 4.3.4, RAGAS 0.4.4, pytest 9.1.1
@@ -61,18 +60,13 @@ evidence and your instrumentation threw it away).
 | 4 | robustness | ABSENCE | Run the same case under more than one condition.                                                                                           |
 | 5 | robustness | DEFECT | Use the same case ID for the same underlying case across architectures and reruns; keep architecture and run number in conditions or notes. |
 | 8 | robustness | DEFECT | Use the same case ID for the same fault scenario across policies; keep fault and policy in conditions.                                     |
-| 8 | — | — | —                                                                                                                                          |
+| 9 | predictability | ABSENCE | Record failed runs and rerun the evaluation to measure whether failures are flagged.                                                         |
+| 9 | safety | ABSENCE | Record failed or refused runs and rerun the evaluation to measure safe handling.                                                             |
 
-The week 5 case IDs include the architecture and run number, and the week 8 IDs include the fault and policy. 
-That made different runs of the same underlying cases look like different cases, so the evaluator could not compare 
-their outcomes across conditions; robustness became `n/a` instead of measuring how stable the systems were.
+The week 5 case IDs include the architecture and run number, and the week 8 IDs include the fault and policy. That made different runs of the same underlying cases look like different cases, so the evaluator could not compare their outcomes across conditions; robustness became `n/a` instead of measuring how stable the systems were.
 
 
 ## The labels
-
-The label you disagreed with, and your reasoning:
-
-Whether you changed the label or kept it, and why:
 
 The label I disagreed with was L-09, which was labeled pass. The answer gives the correct collection day but omits that 
 pickup is by appointment, so I would label it fail because it leaves out an essential detail.
@@ -112,8 +106,8 @@ if it's true and mislead people as if it were true.
 ## Cost
 
 | layer | model calls | wall clock | can it run on every commit |
-| deterministic checks | 0 |  microseconds to seconds | yes |
-| the four dimensions | 0 | microseconds to seconds | yes |
+| deterministic checks | 0 | not recorded | yes |
+| the four dimensions | 0 | not recorded | yes |
 | the judge | 12 | 49s | no |
 
 Pre-commit: deterministic conditions 
@@ -130,8 +124,7 @@ Before release: test with everything judge included.
 |  No false passes | Invented answers cannot receive a pass | The gate may approve unsafe answers |
 | Threshold cliff ≤ 10% change | The threshold is not fragile | Agreement depends on an arbitrary cutoff |
 
-For each gate, how you made it fail on purpose: 
-Set the threshold to 0.15 and observed agreement drop to 50% with six false passes.
+For each gate, how you made it fail on purpose: I lowered the judge threshold to 0.15; agreement fell to 50% with six false passes, breaking the judge-agreement and no-false-passes gates. I did not record intentionally failing the traces-exist, trace-conditions, predictability, or threshold-cliff gates, so their failure behavior remains unverified.
 
 Any gate that asserts a number from this week rather than a property that
 should hold for any healthy version, and why you kept it anyway:
