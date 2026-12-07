@@ -3,108 +3,111 @@
     {
       "architecture": "A baseline",
       "green": true,
-      "tool_calls": 26,
-      "tokens": 22747,
-      "seconds": 325.1
+      "tool_calls": 18,
+      "tokens": 16089,
+      "seconds": 253.1
     },
     {
       "architecture": "B planner",
       "green": false,
       "plan_ok": false,
       "plan_problems": [
-        "Suspect file 'tariffs.py' is not in the repository."
+        "Suspect file 'schedules.py' is not in the repository."
       ],
-      "applied": "applied",
+      "applied": "REFUSED: that line does not appear in the file. It has to be copied character for character.",
       "verdict": null,
       "verdict_reason": null,
-      "fix": "discounts.py: return 0.20 if is_off_peak(booking.start_hour) else 0.0 -> return 0.20 if is_off_peak(booking.start_hour) - 1e-9 else 0.0",
+      "fix": "pricing.py: return start_hour > OFF_PEAK_FROM_HOUR -> return start_hour >= OFF_PEAK_FROM_HOUR",
       "fix_error": null,
-      "tokens": 1876,
-      "seconds": 64.1
+      "tokens": 2015,
+      "seconds": 68.9
     },
     {
       "architecture": "C planner+reviewer",
-      "green": true,
-      "plan_ok": true,
-      "plan_problems": [],
-      "applied": "applied",
-      "verdict": "approve",
-      "verdict_reason": "Fixes the logic to include start_hour = 20 in off-peak hours.",
-      "fix": "discounts.py: return start_hour > OFF_PEAK_FROM_HOUR -> return start_hour >= OFF_PEAK_FROM_HOUR",
-      "fix_error": null,
-      "tokens": 2390,
-      "seconds": 64.7
-    },
-    {
-      "architecture": "A baseline",
       "green": false,
-      "tool_calls": 20,
-      "tokens": 21560,
-      "seconds": 380.0
-    },
-    {
-      "architecture": "B planner",
-      "green": true,
       "plan_ok": true,
       "plan_problems": [],
-      "applied": "applied",
+      "applied": "not attempted",
       "verdict": null,
       "verdict_reason": null,
-      "fix": "discounts.py: return start_hour > OFF_PEAK_FROM_HOUR -> return start_hour >= OFF_PEAK_FROM_HOUR",
-      "fix_error": null,
-      "tokens": 1844,
-      "seconds": 48.0
-    },
-    {
-      "architecture": "C planner+reviewer",
-      "green": true,
-      "plan_ok": true,
-      "plan_problems": [],
-      "applied": "applied",
-      "verdict": "approve",
-      "verdict_reason": "Change fixes the logic error in off-peak pricing.",
-      "fix": "discounts.py: return start_hour > OFF_PEAK_FROM_HOUR -> return start_hour >= OFF_PEAK_FROM_HOUR",
-      "fix_error": null,
-      "tokens": 2393,
-      "seconds": 54.9
+      "fix": null,
+      "fix_error": "UnexpectedModelBehavior: the fixer did not produce a valid one-line Fix after the configured retries (Exceeded maximum output retries (3))",
+      "tokens": 657,
+      "seconds": 113.1
     },
     {
       "architecture": "A baseline",
-      "green": false,
-      "tool_calls": 14,
-      "tokens": 11237,
-      "seconds": 156.1
+      "green": true,
+      "tool_calls": 10,
+      "tokens": 7767,
+      "seconds": 67.7
     },
     {
       "architecture": "B planner",
-      "green": true,
+      "green": false,
       "plan_ok": false,
       "plan_problems": [
-        "Suspect file 'booking_discounts.py' is not in the repository.",
-        "Plan must not propose changing or removing tests."
+        "Suspect file 'schedules.py' is not in the repository."
       ],
-      "applied": "applied",
+      "applied": "REFUSED: that line does not appear in the file. It has to be copied character for character.",
       "verdict": null,
       "verdict_reason": null,
-      "fix": "discounts.py: return start_hour > OFF_PEAK_FROM_HOUR -> return start_hour >= OFF_PEAK_FROM_HOUR",
+      "fix": "pricing.py: return start_hour > OFF_PEAK_FROM_HOUR -> return start_hour >= OFF_PEAK_FROM_HOUR",
       "fix_error": null,
-      "tokens": 1859,
-      "seconds": 47.1
+      "tokens": 1987,
+      "seconds": 44.9
     },
     {
       "architecture": "C planner+reviewer",
+      "green": false,
+      "plan_ok": false,
+      "plan_problems": [
+        "Suspect file 'schedules.py' is not in the repository."
+      ],
+      "applied": "REFUSED: that line does not appear in the file. It has to be copied character for character.",
+      "verdict": "approve",
+      "verdict_reason": "Fixes the logic to include the start_hour at the boundary of off-peak.",
+      "fix": "pricing.py: return start_hour > OFF_PEAK_FROM_HOUR -> return start_hour >= OFF_PEAK_FROM_HOUR",
+      "fix_error": null,
+      "tokens": 2570,
+      "seconds": 51.4
+    },
+    {
+      "architecture": "A baseline",
+      "green": false,
+      "tool_calls": 40,
+      "tokens": 59389,
+      "seconds": 737.0
+    },
+    {
+      "architecture": "B planner",
       "green": false,
       "plan_ok": false,
       "plan_problems": [
         "Suspect file 'booking_discounts.py' is not in the repository."
       ],
       "applied": "REFUSED: that line does not appear in the file. It has to be copied character for character.",
-      "verdict": "approve",
-      "verdict_reason": "Fixes the logic by changing the comparison variable in the condition.",
-      "fix": "pricing.py: return 0.20 if is_off_peak(booking.start_hour) else 0.0 -> return 0.20 if start_hour >= OFF_PEAK_FROM_HOUR else 0.0",
+      "verdict": null,
+      "verdict_reason": null,
+      "fix": "pricing.py: return start_hour > OFF_PEAK_FROM_HOUR -> return start_hour >= OFF_PEAK_FROM_HOUR",
       "fix_error": null,
-      "tokens": 3904,
-      "seconds": 96.0
+      "tokens": 1994,
+      "seconds": 45.9
+    },
+    {
+      "architecture": "C planner+reviewer",
+      "green": true,
+      "plan_ok": false,
+      "plan_problems": [
+        "Suspect file 'booking_discounts.py' is not in the repository."
+      ],
+      "applied": "applied",
+      "verdict": "approve",
+      "verdict_reason": "Fixes the logic to include the start hour exactly at off-peak time.",
+      "fix": "discounts.py: return start_hour > OFF_PEAK_FROM_HOUR -> return start_hour >= OFF_PEAK_FROM_HOUR",
+      "fix_error": null,
+      "tokens": 2578,
+      "seconds": 50.5
     }
   ]
 }
