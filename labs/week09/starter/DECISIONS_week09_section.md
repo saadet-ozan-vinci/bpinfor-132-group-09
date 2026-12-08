@@ -1,7 +1,3 @@
-My decisions:
-VAT check: Require extracted VAT to equal 17% of net, rounded to the nearest cent.
-•
-Plausibility check: Accept only positive invoice totals up to €10,000.
 # Week 9, the vision step
 
 Copy this into your project `DECISIONS.md` and fill it in. In week 13 this
@@ -57,21 +53,32 @@ The response shapes our `guard` refuses, and how each one was provoked:
 A response like {"invoice_number":"","net_amount":""} could have reached the database: it is valid JSON and contains the 
 expected keys, so a naive parse-and-key check might accept it despite both values being blank. The guard rejects it 
 because it contains no usable values.
+
 ## The checks
 
 The four checks we built, and what each one is actually able to catch:
 
-| check | catches | cannot catch |
-|  |  |  |
+| Check | Catches | Cannot catch |
+|---|---|---|
+| Arithmetic | Net + VAT does not equal the total | Values that are all wrong but still add up |
+| VAT rate | VAT is not 17% of net, rounded to cents | Wrong values that still satisfy the 17% rule |
+| Format | Invoice number, currency, or purchase order has an unexpected format | Incorrect values that still look valid |
+| Plausibility | Total is not greater than €0 or exceeds €10,000 | An incorrect total within the plausible range |
 
 The wrong extraction our checks cannot catch, stated concretely with
 numbers:
+For example, the checks would accept net **€1,180.80**, VAT **€200.74**, and total **€1,381.54**, even if those amounts
+were read incorrectly from the invoice. They add up, the VAT is 17% of net when rounded, and the total is within the plausible range.
 
 What we would have to add to catch it, and what that would cost:
+We would need to compare the extracted amounts against an independent source, such as a human checking the invoice image
+or trusted invoice data. A human review will cost time and integrating a trusted data source costs development + maintenance,
+and may not be possible for every invoice.
 
 ## Block 1 result
 
 | outcome | count |
+|---|---:|
 | correct | 5 |
 | false alarm | 0 |
 | caught | 0 |
@@ -139,6 +146,7 @@ We would have to make the coude skip the approvals directly based on the invoice
 ## Cost and latency
 
 | step | calls per document | median seconds | notes |
+|---|---:|---:|---|
 | extraction | 2 | 206.02 | Grouped vision calls|
 | checks | 0 | 0.000039 | Deterministic local checks, no model call |
 | model triage | 1 | 34.88 | One image-based approval decision per invoice  |
