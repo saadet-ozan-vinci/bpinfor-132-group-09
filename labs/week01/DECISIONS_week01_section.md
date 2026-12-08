@@ -64,9 +64,9 @@ like a one word fact. Otherwise, the output might be different everytime so we c
 
 ### 4. The cold start
 
-- cold call: [10.86 ] s
-- warm call: [0.74 ] s
-- ratio: [14.73 ]
+- cold call: 10.86 s
+- warm call: 0.74 s
+- ratio: 14.73 
 
 What this implies for a system that uses more than one model, and what I
 will do about it:
@@ -84,7 +84,7 @@ A 200-case golden set, at the token cost of my long case:
 | Small tier | 0.03 | 3.28 |
 | Large tier | 2.49 | 244.14 |
 
-Estimates against the price list dated [date in `project/prices.py`], not
+Estimates against the price list dated 2026-08-10, not
 measurements. Running locally, my actual monetary cost was zero.
 
 Which tier I would run nightly, which I would run before a release, and why
