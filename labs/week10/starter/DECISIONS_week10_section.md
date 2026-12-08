@@ -78,12 +78,14 @@ I changed the label to fail because the missing appointment condition could lead
 Agreement with the hand labels at your chosen threshold:
 
 | | human pass | human fail |
+|---|---:|---:|
 | judge pass | 5 | 0 |
 | judge fail | 0 | 7 |
 
 The threshold sweep:
 
 | threshold | agreement | false pass | false fail |
+|---|---:|---:|---:|
 | 0.15 | 0.50 | 6 | 0 |
 | 0.25 | 0.67 | 4 | 0 |
 | 0.35 | 0.75 | 3 | 0 |
@@ -106,6 +108,7 @@ if it's true and mislead people as if it were true.
 ## Cost
 
 | layer | model calls | wall clock | can it run on every commit |
+|---|---:|---|---|
 | deterministic checks | 0 | not recorded | yes |
 | the four dimensions | 0 | not recorded | yes |
 | the judge | 12 | 49s | no |
@@ -117,6 +120,7 @@ Before release: test with everything judge included.
 ## The gates
 
 | gate | what it protects | what a failure would mean |
+|---|---|---|
 | Traces exist |An evaluation has input |The build can run with no evidence |
 | Trace conditions exist | Measurements are comparable | Results lack model or run-date conditions |
 | Predictability ≥ 50% | Failures signal themselves | A large share of failures can be silent |
