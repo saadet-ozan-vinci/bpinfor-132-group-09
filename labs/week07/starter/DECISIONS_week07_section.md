@@ -7,13 +7,20 @@ Copy this into your `DECISIONS.md` and fill it in.
 ## Week 7
 
 **Run conditions.** embedding model: nomic-embed-text:latest | dimensionality: 768 | chunk size:
-600 | overlap: 80 | k: 5 | store: Chroma | date: 2026-11-07] | table from:
+600 | overlap: 80 | k: 5 | store: Chroma | date: 2026-11-07 | table from:
 my own index
 
 ### 1. The chunker
 
-size 600 lexical tokens, overlap 80 lexical tokens, because bigger chunks mean better section context and the overlap can
-carry information across chunk boundaries making everything more flexible without being too large.
+- **Size and overlap:** I used 600 lexical tokens with an 80-token overlap. Larger chunks keep more section context
+together, and overlap helps carry information across chunk boundaries.
+- **Boundaries:** I chose recursive splitting, trying paragraph breaks first, then line breaks, sentence endings, and 
+spaces. This preserves structure where possible, splitting smaller only when a passage exceeds the target size.
+- **Token counting:** I used a simple lexical count of words and punctuation instead of a model-specific tokenizer,
+avoiding an extra tokenizer dependency.
+- **Context and source:** Each chunk includes its section heading and retains the document and section identifiers plus
+YAML metadata. That keeps passages understandable and traceable to their source.
+- **Long tokens:** A single unbroken token is kept rather than dropped, even if it exceeds the target size.
 
 ### 2. The index
 
