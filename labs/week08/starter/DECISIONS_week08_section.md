@@ -20,12 +20,12 @@ response is valid but does not match the expected contract.
 Retrying a successful call with contract drift is worse than useless because it
 repeats the same valid but incompatible response instead of fixing the contract.
 
-[The one that matters is contract drift. Say in one sentence why retrying a
-call that succeeded is worse than useless.]
+
 
 ### 2. The fault matrix
 
 | | correct | WRONG | degraded | failed |
+|---|---:|---:|---:|---:|
 | baseline | 1 | 0 | 2 | 5 |
 | hardened | 2 | 0 | 5 | 1 |
 
