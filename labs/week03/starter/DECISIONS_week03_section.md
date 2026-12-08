@@ -19,12 +19,6 @@ temperature: 0.0 | served locally | date: 2026-10-12 | scored on: my own machine
 
 My convention for the four ambiguous queries:
 
-
-
-[Two defensible conventions exist. Neither is discoverable from the data.
-What matters is that yours was written down before you measured, not which
-one you picked.]
-
 I followed the conventions defined in the file queries.py:
   1) when a message both reports an unresolved problem and complains about the handling of it, the gold route is 'complaint', because the reply has to acknowledge the handling before it does anything else.
   2) When a message chases a previous report without expressing dissatisfaction, the gold route is 'status'.
@@ -52,13 +46,11 @@ invalid_decision fired 0 times, meaning none of the model's replies returned Non
 parseable JSON and only chose categories from the allowed routes, which justifies this check firing 0 times isn't a problem
 or a useless signal. It confirms the model followed the schema instructions well.
 
-[If a check fired zero times, say what that tells you. A threshold that
-never fires is either a very good classifier or a useless signal, and the
-confidence distribution above tells you which.]
 
 ### 3. Route accuracy
 
 | route | correct | of |
+|---|---:|---:|
 | request | 6 | 7 |
 | info | 5 | 5 |
 | status | 4 | 4 |
@@ -70,6 +62,7 @@ Overall 19 /24. Excluding the four ambiguous: 16/20.
 Confusion pairs, with direction:
 
 | gold | applied | count |
+|---|---|---:|
 | other | info | 2 |
 | request | info | 1 |
 | complaint | info | 1 |
@@ -89,8 +82,6 @@ decide the nature of the request(info, complaint, request or status).
 
 I predicted that share would be 50 before measuring it.
 
-[If the share surprised you, say why. The classifier's prompt carries every
-route definition on every call, and the specialists carry only their own.]
 
 ### 5. What routing bought
 
@@ -122,9 +113,6 @@ Result:
   - Confidence: min 0.95, max 1.00, distinct 2
   - Resident memory: 5.0 GB
 
-[For model routing: report both models on accuracy, evidence verbatim, the
-confidence range, and resident memory. If the smaller model won, say so
-plainly and say what you think that means.]
 
 The smaller model won, it was more accurate. I think it's because a smaller model is less confused about simple routing and doesn't over-evaluate everything, which can lead to mistakes.
 It follows narrow classification instructions directly rather than overthinking edge cases.
