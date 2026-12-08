@@ -29,13 +29,14 @@ At four hundred facts in the store, this design scans and ranks the subject’s 
 
 ### 4. Memory off against memory on
 
-This section is defered as implemented course template doesnt include a model-backend run to be able to produce the requre
+This section is deferred as implemented course template doesnt include a model-backend run to be able to produce the requre
 comparisons.
 
 ### 5. The protocol, at the wire
 
 | server mode | status | Mcp-Session-Id | answered |
-| stateless_http=True | 200 | absent |  yes|
+|---|---|---|---|
+| stateless_http=True | 200 | absent |  yes |
 | stateless_http=False | 400 | ee7d76dcf96c4098b15c797378bbb8b0 | no |
 
 The error the session-mode server returned, quoted exactly:
