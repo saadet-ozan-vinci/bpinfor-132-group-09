@@ -35,6 +35,7 @@ if it's complete.
 ### 3. Variance
 
 | cell | distinct (recording) | distinct (mine) | median latency |
+|---|---:|---:|---:|
 | closed_short, t=0.0 | 1/12 | 1/6| 0.29 s|
 | closed_short, t=1.0 | 1/12 | 1/6| 0.31 s|
 | open_list, t=0.0 | 1/12 |1/6 | 5.95 s|
