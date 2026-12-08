@@ -7,8 +7,7 @@ Copy this into your `DECISIONS.md` and fill it in.
 ## Week 2
 
 **Run conditions.** model: qwen3:4b-instruct | temperature: 0.0 | prompt version: week02-zero-shot-v1 |
-served locally | date: [2026-09-27] | scored on: my own
-machine
+served locally | date: 2026-09-27 | scored on: my own machine
 
 ### 1. The output contract
 
@@ -24,12 +23,13 @@ If the scorer skips the unparsable records, it would affect the actual performan
 
 ### 2. Zero-shot, per field
 
-| field | correct | of |
-| category | 7 | 10 |
-| urgency | 6 | 10 |
-| due_date | 5 | 10 |
-| quote | 3 | 10 |
-| invalid records | 0 | 10 |
+| Field | Correct | Of |
+|---|---:|---:|
+| Category | 7 | 10 |
+| Urgency | 6 | 10 |
+| Due date | 5 | 10 |
+| Quote | 3 | 10 |
+| Invalid records | 0 | 10 |
 
 My prediction, written before block 3: examples will help most on category and urgency
 because those are predefined closed labels, the more examples you give the better the model will understand how to classify.
@@ -39,13 +39,16 @@ The other fields are more open-ended.
 
 Examples chosen, and the job each one does:
 
-| example | why it is in the block | field it should move |
-| EX-01 | Shows non-blocking issue gets standard for urgency and demonstrates a None date when no date is mentioned. An example for the access category.| urgency, due_date, category |
-| EX-03 | German example showing how to treat German text. Demonstrates date parsing with slashes into ISO. An example for the hardware category.| category,  due_date |
-| EX-04| Demonstrates that relative date mentions still need to be None. Demonstrates the use of info urgency and other category.| due_date, category, urgency |
-| EX-05|French example showing how to treat French text. Demonstrates parsing written dates into ISO. An example for the billing category.  |due_date, category |
+| Example | Why it is in the block | Field it should move |
+|---|---|---|
+| EX-01 | Shows a non-blocking issue getting standard urgency and a `None` date when no date is mentioned. An example for the access category. | urgency, due_date, category |
+| EX-03 | German example showing how to treat German text. Demonstrates parsing dates with slashes into ISO format. An example for the hardware category. | category, due_date |
+| EX-04 | Demonstrates that relative date mentions should still be `None`, and shows info urgency and another category. | due_date, category, urgency |
+| EX-05 | French example showing how to treat French text. Demonstrates parsing written dates into ISO format. An example for the billing category. | due_date, category |
+
 
 | field | zero-shot | few-shot | move |
+|---|---:|---:|---:|
 | category | 7/10 | 5/10 | -2 |
 | urgency | 6/10 | 9/10 | +3 |
 | due_date | 5/10 | 8/10 | +3 |
