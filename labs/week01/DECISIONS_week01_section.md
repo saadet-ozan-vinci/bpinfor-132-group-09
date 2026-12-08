@@ -27,16 +27,14 @@ I am running the  required plus optional model set.
 ### 2. The first call
 
 | | |
-| finish reason | |
-| prompt tokens | |
-| completion tokens | |
-| elapsed | |
+|---|---|
+| finish reason | stop |
+| prompt tokens | 24 |
+| completion tokens | 43 |
+| elapsed | 15.633 s |
 
-One sentence on the finish reason: what my program would do differently if
-it came back as a truncation rather than a normal stop.
-
-It could do one of the following: provide a hardcoded answer or change the prompt to force the model to answer with less 
-tokens. (ex: Answer with 2 sentences)
+If it came back as a truncation, I would ask for a shorter answer and retry instead of treating the partial response as 
+if it's complete.
 
 ### 3. Variance
 
@@ -81,21 +79,19 @@ to give an answer.
 
 A 200-case golden set, at the token cost of my long case:
 
-| | one run | nightly for the semester |
-| small tier | 0.03| 3.28|
-| large tier |2.49 | 244.14|
+| Tier | One run | Nightly for the semester |
+|---|---:|---:|
+| Small tier | 0.03 | 3.28 |
+| Large tier | 2.49 | 244.14 |
 
 Estimates against the price list dated [date in `project/prices.py`], not
 measurements. Running locally, my actual monetary cost was zero.
 
 Which tier I would run nightly, which I would run before a release, and why
 not the same one for both:
-
 I'd run the small tier nightly and run the large tier before a release.
 Running large tier every night would be too expensive but it is good to run it before a release to really test our application. 
 
 ### Deferred
 
-[Anything you did not get to, and why. An explicit deferral with a reason is
-engineering. Silence is not, and the project rubric can tell the
-difference.]
+Nothing.
