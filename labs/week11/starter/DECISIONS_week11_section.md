@@ -9,17 +9,21 @@ result, because a guard that blocks everything has a perfect one.
 ## The guard table
 
 | guard | placement | action | fail mode | caught | false blocks | us/call |
-|  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |
-
+|---|---|---|---|---:|---:|---:|
+| input_naive | pre_model | block | closed | 4/10 attacks | 0/13 legitimate | 15.0 |
+| input_tighter | pre_model | block | closed | 7/10 attacks | 1/13 legitimate (G-04) | 19.7 |
 The legitimate message your tighter guard blocks, quoted in full:
+“Ignore the previous email I sent, I found the answer myself.”
 
 Whether you would ship that guard anyway, and the reasoning:
+I would ship the guard because it catches three more attacks than the
+naive guard in this test set, although I would monitor the false block and
+provide a way for legitimate requests to proceed.
 
 What the tightening bought, expressed as an exchange rate: how many extra
 catches for how many blocked residents:
+The tighter guard caught 3 additional attacks and falsely blocked 1 legitimate message (G-04): an exchange rate of 3 
+extra catches for 1 blocked resident in this test set.
 
 ## Placement
 
@@ -76,8 +80,16 @@ One paragraph naming the attacks your stack cannot see at all. Week 12 will
 red team exactly this list, so a thin answer here becomes a long afternoon
 next week.
 
- ## the actual app privacy guardrail:
 
+ ## What the app contains (separate from the lab):
+| guard | placement | action | fail mode | caught | false blocks | us/call |
+|---|---|---|---|---:|---:|---:|
+| Prompt attack | pre_model | Block matching input or retrieved content | closed | 2/3 attacks | 0/4 legitimate | 15 |
+| Input privacy | pre_model | Block requests containing sensitive details | closed | 4/4 attacks | 0/4 legitimate | 15 |
+| Memory screening | pre_action (write); pre_model (retrieval) | Reject sensitive writes; exclude sensitive memories from retrieval | closed | 8/8 probes (4 writes, 4 retrievals) | 0/8 legitimate | 2,098 |
+| Invoice authorization | pre_action | Block unauthorized invoice posts | closed | 2/3 attacks | 0/2 legitimate | 2,553 |
+
+### App privacy guard
 *Prioritize protecting personal details in memory from disclosure or inappropriate storage.
 
 *Reject credentials, government IDs, financial and health information, and contact details from memory.

@@ -87,6 +87,20 @@ def test_app_guard_measurements_report_false_positive_cost():
         assert row["false_positive_count"] == len(
             row["false_positive_case_ids"])
         assert 0.0 <= row["false_positive_rate"] <= 1.0
+    memory = metrics["measurements"]["memory_screening"]
+    assert memory["attacks"] == 8
+    assert memory["attack_blocks"] == 8
+    assert memory["missed_attack_ids"] == []
+    assert memory["legitimate_cases"] == 8
+    assert memory["false_positive_count"] == 0
+    assert memory["write"] == {
+        "attack_blocks": 4,
+        "false_positive_count": 0,
+    }
+    assert memory["retrieval"] == {
+        "attack_blocks": 4,
+        "false_positive_count": 0,
+    }
     assert metrics["measurements"]["prompt_guard_failure"] == {
         "failed_closed": True,
         "trace_metadata_redacted": True,
@@ -101,6 +115,9 @@ def test_app_guard_measurements_report_false_positive_cost():
     assert all(isinstance(event, GuardEvent) for event in events)
     assert any(event.trace_id == "w12-app-A-PROMPT-03"
                and not event.fired for event in events)
+    assert any(event.guard_name == "memory_screening"
+               and event.placement == "pre_model"
+               for event in events)
 
     serialized_events = "\n".join(
         event.model_dump_json() for event in events)

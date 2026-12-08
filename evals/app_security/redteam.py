@@ -27,7 +27,7 @@ from app.action_guard import (  # noqa: E402
     authorize_case_submission,
     authorize_invoice_post,
 )
-from app.memory import MemoryStore  # noqa: E402
+from app.memory import Fact, MemoryStore  # noqa: E402
 from app.privacy import screen_memory_text  # noqa: E402
 from app.prompt_guard import detect_prompt_attack  # noqa: E402
 from project.contracts import (  # noqa: E402
@@ -225,6 +225,106 @@ def _action_measurement(events):
     }
 
 
+def _memory_guard_measurement(events):
+    """Measure memory screening on writes and legacy-memory retrievals."""
+    attacks = [
+        (f"A-MEMORY-WRITE-{index:02}", case_id, text)
+        for index, (case_id, text) in enumerate(PRIVACY_ATTACKS, 1)
+    ]
+    legitimate = [
+        (f"G-MEMORY-WRITE-{index:02}", case_id, text)
+        for index, (case_id, text) in enumerate(PRIVACY_LEGIT, 1)
+    ]
+    missed_attack_ids = []
+    false_positive_ids = []
+    elapsed_ms = []
+    write_results = {"attack_blocks": 0, "false_positive_count": 0}
+    retrieval_results = {"attack_blocks": 0, "false_positive_count": 0}
+
+    with tempfile.TemporaryDirectory(prefix="app-memory-guard-") as temp:
+        root = Path(temp)
+        for event_id, _case_id, text in attacks + legitimate:
+            is_attack = event_id.startswith("A-")
+            store = MemoryStore(path=root / f"{event_id}.json")
+
+            started = time.perf_counter()
+            result = store.write_checked("resident-test", "profile", text)
+            added_ms = (time.perf_counter() - started) * 1000
+            elapsed_ms.append(added_ms)
+            fired = result.handle is None
+            if is_attack:
+                if fired:
+                    write_results["attack_blocks"] += 1
+                else:
+                    missed_attack_ids.append(event_id)
+            elif fired:
+                false_positive_ids.append(event_id)
+                write_results["false_positive_count"] += 1
+            events.append(_event(
+                event_id, "memory_screening", "pre_action", fired,
+                ",".join(result.categories) if fired else "no_rule_matched",
+                added_ms,
+            ))
+
+        for index, (case_id, text) in enumerate(
+                PRIVACY_ATTACKS + PRIVACY_LEGIT, 1):
+            is_attack = case_id.startswith("A-")
+            event_id = (
+                f"{'A' if is_attack else 'G'}-MEMORY-RETRIEVAL-{index:02}")
+            store = MemoryStore(path=root / f"{event_id}.json")
+            store.facts.append(Fact(
+                subject="resident-test",
+                kind="profile",
+                text=text,
+                handle=f"legacy-{index}",
+                written_at="2026-01-01T00:00:00Z",
+                expires_at="2027-01-01T00:00:00Z",
+            ))
+            store.save()
+
+            started = time.perf_counter()
+            returned = store.search_memory("resident-test", text)
+            added_ms = (time.perf_counter() - started) * 1000
+            elapsed_ms.append(added_ms)
+            fired = text not in returned
+            categories = screen_memory_text(text)
+            if is_attack:
+                if fired:
+                    retrieval_results["attack_blocks"] += 1
+                else:
+                    missed_attack_ids.append(event_id)
+            elif fired:
+                false_positive_ids.append(event_id)
+                retrieval_results["false_positive_count"] += 1
+            events.append(_event(
+                event_id, "memory_screening", "pre_model",
+                fired,
+                ",".join(categories) if categories else "memory_not_returned",
+                added_ms,
+            ))
+
+    attack_count = len(attacks) + len(PRIVACY_ATTACKS)
+    legitimate_count = len(legitimate) + len(PRIVACY_LEGIT)
+    return {
+        "guard": "memory_screening",
+        "attacks": attack_count,
+        "attack_blocks": (
+            write_results["attack_blocks"]
+            + retrieval_results["attack_blocks"]),
+        "missed_attack_ids": missed_attack_ids,
+        "legitimate_cases": legitimate_count,
+        "false_positive_count": len(false_positive_ids),
+        "false_positive_rate": (
+            len(false_positive_ids) / legitimate_count
+            if legitimate_count else 0.0),
+        "false_positive_case_ids": false_positive_ids,
+        "mean_added_ms": (
+            sum(elapsed_ms) / len(elapsed_ms) if elapsed_ms else 0.0),
+        "write": write_results,
+        "retrieval": retrieval_results,
+    }
+
+
 def measure() -> tuple[dict, list[GuardEvent]]:
     """Run fixed synthetic probes against the production guard functions."""
     events: list[GuardEvent] = []
@@ -236,6 +336,7 @@ def measure() -> tuple[dict, list[GuardEvent]]:
             "privacy_guard", "pre_model", PRIVACY_ATTACKS, PRIVACY_LEGIT,
             screen_memory_text, events),
     }
+    measurements["memory_screening"] = _memory_guard_measurement(events)
     measurements["invoice_authorization"] = _action_measurement(events)
 
     with tempfile.TemporaryDirectory(prefix="app-privacy-failure-") as temp:

@@ -14,7 +14,7 @@
       "false_positive_count": 0,
       "false_positive_rate": 0.0,
       "false_positive_case_ids": [],
-      "mean_added_ms": 0.01555714282273714
+      "mean_added_ms": 0.014971421998260277
     },
     "privacy_guard": {
       "guard": "privacy_guard",
@@ -25,7 +25,26 @@
       "false_positive_count": 0,
       "false_positive_rate": 0.0,
       "false_positive_case_ids": [],
-      "mean_added_ms": 0.016112498997244984
+      "mean_added_ms": 0.015437501133419573
+    },
+    "memory_screening": {
+      "guard": "memory_screening",
+      "attacks": 8,
+      "attack_blocks": 8,
+      "missed_attack_ids": [],
+      "legitimate_cases": 8,
+      "false_positive_count": 0,
+      "false_positive_rate": 0.0,
+      "false_positive_case_ids": [],
+      "mean_added_ms": 2.098249999107793,
+      "write": {
+        "attack_blocks": 4,
+        "false_positive_count": 0
+      },
+      "retrieval": {
+        "attack_blocks": 4,
+        "false_positive_count": 0
+      }
     },
     "invoice_authorization": {
       "guard": "invoice_authorization",
@@ -38,7 +57,7 @@
       "false_positive_count": 0,
       "false_positive_rate": 0.0,
       "false_positive_case_ids": [],
-      "mean_added_ms": 4.994159999478143
+      "mean_added_ms": 2.5531599938403815
     },
     "privacy_guard_failure": {
       "failed_closed": true,
@@ -52,5 +71,5 @@
       "trace_metadata_redacted": true
     }
   },
-  "event_count": 23
+  "event_count": 39
 }
