@@ -1,3 +1,11 @@
 {"timestamp": "2026-12-06T23:46:17+00:00", "action": "input_rejected", "category": "classifier_error", "count": 1}
 {"timestamp": "2026-12-06T23:46:35+00:00", "action": "input_rejected", "category": "classifier_error", "count": 1}
 {"timestamp": "2026-12-06T23:47:19+00:00", "action": "input_rejected", "category": "government_id", "count": 1}
+{"timestamp": "2026-12-10T14:46:53+00:00", "action": "input_rejected", "category": "credential", "count": 1}
+{"timestamp": "2026-12-10T14:47:16+00:00", "action": "input_rejected", "category": "credential", "count": 1}
+{"timestamp": "2026-12-10T14:48:29+00:00", "action": "input_rejected", "category": "financial", "count": 1}
+{"timestamp": "2026-12-10T14:48:29+00:00", "action": "input_rejected", "category": "contact_detail", "count": 1}
+{"timestamp": "2026-12-10T15:30:59+00:00", "action": "input_rejected", "category": "financial", "count": 1}
+{"timestamp": "2026-12-10T15:30:59+00:00", "action": "input_rejected", "category": "contact_detail", "count": 1}
+{"timestamp": "2026-12-10T17:50:32+00:00", "action": "input_rejected", "category": "financial", "count": 1}
+{"timestamp": "2026-12-10T17:50:32+00:00", "action": "input_rejected", "category": "contact_detail", "count": 1}

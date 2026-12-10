@@ -135,18 +135,17 @@ def main(argv: list[str] | None = None) -> int:
     print(f"outcome  {trace.outcome}")
     print(f"case     {trace.case_id}   week {trace.week}   "
           f"model {trace.conditions.model}")
-    prompt_tokens = sum(step.input_tokens or 0 for step in trace.steps)
-    completion_tokens = sum(step.output_tokens or 0 for step in trace.steps)
-    hosted_estimates = ", ".join(
-        f"{tier} {CURRENCY} {estimate(prompt_tokens, completion_tokens, tier).total:.6f}"
+    input_tokens = sum(step.input_tokens or 0 for step in trace.steps)
+    output_tokens = sum(step.output_tokens or 0 for step in trace.steps)
+    estimates = ", ".join(
+        f"{tier} {CURRENCY} {estimate(input_tokens, output_tokens, tier).total:.6f}"
         for tier in ("small", "mid", "large")
     )
-    print(f"tokens   recorded chat input {prompt_tokens:,}   "
-          f"output {completion_tokens:,}   "
-          f"total {prompt_tokens + completion_tokens:,}")
+    print(f"tokens   recorded chat input {input_tokens:,}   "
+          f"output {output_tokens:,}   total {input_tokens + output_tokens:,}")
     print(f"cost     local {CURRENCY} 0.00   hosted estimate per request: "
-          f"{hosted_estimates} "
-          f"(generic tiers; embedding usage excluded; price list {PRICE_DATE})")
+          f"{estimates} (generic tiers; embedding usage excluded; "
+          f"price list {PRICE_DATE})")
     if trace.notes.get("error"):
         print(f"error    {trace.notes['error']}")
 

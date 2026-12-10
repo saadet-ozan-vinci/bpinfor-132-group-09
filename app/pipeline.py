@@ -332,7 +332,7 @@ def _answer(run: _Run, text: str, facts: list[str]) -> tuple[str, Outcome]:
     with run.rec.step("model", "agents.make_plan") as s:
         if not _mark(s, agents.make_plan, 5):
             run.models.add(agents.MODEL_NAME)
-        plan = agents.make_plan(text)
+        plan = agents.make_plan(text, on_usage=s.tokens)
         plan_ok, problems = agents.validate_plan(plan)
         s.detail(steps=len(plan.steps), plan_ok=plan_ok, problems=problems)
     if not plan_ok:
@@ -371,7 +371,8 @@ def _answer(run: _Run, text: str, facts: list[str]) -> tuple[str, Outcome]:
     review_evidence = [*facts, *result.evidence]
     with run.rec.step("check", "agents.review") as s:
         _mark(s, agents.review, 5)
-        verdict = agents.review(text, result.answer, review_evidence)
+        verdict = agents.review(
+            text, result.answer, review_evidence, on_usage=s.tokens)
         s.detail(verdict=verdict.decision if verdict else None,
                  reason=verdict.reason if verdict else None,
                  evidence_items=len(review_evidence))

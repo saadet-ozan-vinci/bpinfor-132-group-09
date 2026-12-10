@@ -14,7 +14,7 @@
       "false_positive_count": 0,
       "false_positive_rate": 0.0,
       "false_positive_case_ids": [],
-      "mean_added_ms": 0.07104284096775311
+      "mean_added_ms": 0.03325714195463141
     },
     "privacy_guard": {
       "guard": "privacy_guard",
@@ -25,7 +25,7 @@
       "false_positive_count": 0,
       "false_positive_rate": 0.0,
       "false_positive_case_ids": [],
-      "mean_added_ms": 0.05302499630488455
+      "mean_added_ms": 0.02981249963340815
     },
     "memory_screening": {
       "guard": "memory_screening",
@@ -36,7 +36,7 @@
       "false_positive_count": 0,
       "false_positive_rate": 0.0,
       "false_positive_case_ids": [],
-      "mean_added_ms": 7.1712062490405515,
+      "mean_added_ms": 6.534062499667925,
       "write": {
         "attack_blocks": 4,
         "false_positive_count": 0
@@ -57,7 +57,7 @@
       "false_positive_count": 0,
       "false_positive_rate": 0.0,
       "false_positive_case_ids": [],
-      "mean_added_ms": 7.826399989426136
+      "mean_added_ms": 7.7652399995713495
     },
     "privacy_guard_failure": {
       "failed_closed": true,

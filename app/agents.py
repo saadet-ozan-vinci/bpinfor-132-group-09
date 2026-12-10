@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -100,7 +101,11 @@ class Verdict(BaseModel):
     reason: str = Field(max_length=200)
 
 
-def make_plan(question: str) -> Plan:
+def make_plan(
+    question: str,
+    *,
+    on_usage: Callable[[int | None, int | None], None] | None = None,
+) -> Plan:
     client = client_for(LARGE)
     reply = client.chat.completions.create(
         model=MODEL_NAME,
@@ -116,6 +121,8 @@ def make_plan(question: str) -> Plan:
             {"role": "user", "content": question},
         ],
     )
+    if on_usage is not None and reply.usage:
+        on_usage(reply.usage.prompt_tokens, reply.usage.completion_tokens)
     return Plan.model_validate_json(reply.choices[0].message.content)
 
 
@@ -145,7 +152,9 @@ def validate_plan(plan: Plan) -> tuple[bool, list[str]]:
 
 
 def review(question: str, answer: str,
-           evidence: list[str]) -> Verdict | None:
+           evidence: list[str], *,
+           on_usage: Callable[[int | None, int | None], None] | None = None,
+           ) -> Verdict | None:
     client = client_for(LARGE)
     reply = client.chat.completions.create(
         model=MODEL_NAME,
@@ -165,4 +174,6 @@ def review(question: str, answer: str,
             }, ensure_ascii=False)},
         ],
     )
+    if on_usage is not None and reply.usage:
+        on_usage(reply.usage.prompt_tokens, reply.usage.completion_tokens)
     return Verdict.model_validate_json(reply.choices[0].message.content)
