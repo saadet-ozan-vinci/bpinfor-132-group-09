@@ -357,7 +357,8 @@ def _answer(run: _Run, text: str, facts: list[str]) -> tuple[str, Outcome]:
         if failed:
             run.notes["call_failures"] = len(failed)
         if result is not None:
-            s.tokens(result.tokens or None, None)
+            s.tokens(result.prompt_tokens or None,
+                     result.completion_tokens or None)
             s.detail(steps=result.steps, tool_calls=result.tool_calls,
                      cap_fired=result.cap_fired,
                      tool_errors=result.tool_errors)

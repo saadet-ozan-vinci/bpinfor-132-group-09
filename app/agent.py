@@ -95,6 +95,8 @@ class Run:
     evidence: list[str] = field(default_factory=list)
     seconds: float = 0.0
     tokens: int = 0
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
     cap_fired: str | None = None
     tool_errors: int = 0
 
@@ -253,6 +255,8 @@ def run_task(client, task, model: str = LARGE.name,
             response = client.chat.completions.create(**create_kwargs)
             if response.usage:
                 run.tokens += response.usage.total_tokens
+                run.prompt_tokens += response.usage.prompt_tokens
+                run.completion_tokens += response.usage.completion_tokens
                 s.tokens(
                     response.usage.prompt_tokens,
                     response.usage.completion_tokens,

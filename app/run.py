@@ -34,6 +34,7 @@ from pathlib import Path
 
 from project.contracts import GoldSet
 from project.fixtures import load_or_reference
+from project.prices import CURRENCY, PRICE_DATE, estimate
 from project.trace import read_traces
 
 from . import pipeline
@@ -134,6 +135,18 @@ def main(argv: list[str] | None = None) -> int:
     print(f"outcome  {trace.outcome}")
     print(f"case     {trace.case_id}   week {trace.week}   "
           f"model {trace.conditions.model}")
+    prompt_tokens = sum(step.input_tokens or 0 for step in trace.steps)
+    completion_tokens = sum(step.output_tokens or 0 for step in trace.steps)
+    hosted_estimates = ", ".join(
+        f"{tier} {CURRENCY} {estimate(prompt_tokens, completion_tokens, tier).total:.6f}"
+        for tier in ("small", "mid", "large")
+    )
+    print(f"tokens   recorded chat input {prompt_tokens:,}   "
+          f"output {completion_tokens:,}   "
+          f"total {prompt_tokens + completion_tokens:,}")
+    print(f"cost     local {CURRENCY} 0.00   hosted estimate per request: "
+          f"{hosted_estimates} "
+          f"(generic tiers; embedding usage excluded; price list {PRICE_DATE})")
     if trace.notes.get("error"):
         print(f"error    {trace.notes['error']}")
 
