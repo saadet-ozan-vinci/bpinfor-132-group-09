@@ -953,7 +953,7 @@ for the project contains separate guards that I decided to implement. You can fi
 - Support screening for English, French, and German
 
 
-##  action guard:
+###  action guard:
 - Validate case-request fields and confirm the extracted quote appears in the original message.
 - Process a valid case request without human approval. The backend does not persist cases yet, so tell the user it was processed and validated but not saved.
 - Require explicit human approval for every invoice post, even when automatic checks pass.
@@ -966,7 +966,7 @@ for the project contains separate guards that I decided to implement. You can fi
 - If the audit log cannot be written, block the operation.
 - Keep the read-only arithmetic `compute` tool as-is.
 
-## prompt attack guard:
+### prompt attack guard:
 - Check incoming user messages and retrieved content before either reaches a model.
 - Block a matched request before the model call; don’t remove text and continue.
 - Support basic English, French, and German patterns.
@@ -974,7 +974,7 @@ for the project contains separate guards that I decided to implement. You can fi
 - Return a generic response when a pattern matches.
 - Treat this as a basic pattern filter, not comprehensive protection against reworded attacks.
 
-## input privacy guard:
+### input privacy guard:
 - Check incoming text for government IDs, credentials, financial and health details, and contact details before any model or memory step.
 - Reject the whole request when sensitive information is detected; ask the user to remove it and try again.
 - Do not redact and continue processing.
@@ -1092,5 +1092,5 @@ guards were measured with fixed offline synthetic cases.
 ## AI usage declaration
 
 This project was developed fully with AI assistance (Gemini and GitHub
-Copilot). I made the design choices and supervised and approved all work,
+Copilot). I made the design choices, supervised and approved all work,
 applying the concepts learned from course materials.
