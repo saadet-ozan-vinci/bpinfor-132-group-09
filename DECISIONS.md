@@ -1086,3 +1086,11 @@ every language, obfuscated Unicode, multimodal document attacks, social
 engineering, or identity-provider takeover. Those were omitted for time and
 because the environment has no hosted model or identity provider; the app
 guards were measured with fixed offline synthetic cases.
+
+---
+
+## AI usage declaration
+
+This project was developed fully with AI assistance (Gemini and GitHub
+Copilot). I made the design choices and supervised and approved all work,
+applying the concepts learned from course materials.
