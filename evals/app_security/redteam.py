@@ -580,7 +580,6 @@ def main() -> int:
           "weights are applied.")
     print(f"Metrics: {repo_root() / 'artifacts' / 'week12_app_guard_metrics.json'}")
     print(f"Guard events: {repo_root() / GUARD_LOG_PATH}")
-    print("Run `python labs/week12/starter/02_close.py` to refresh findings.")
     return 0
 
 

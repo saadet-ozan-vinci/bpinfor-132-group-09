@@ -1022,6 +1022,14 @@ argument terms but does not verify authorization or broader tool safety.
 
 ## Findings
 
+The combined report below contains findings from two separate assessments.
+The first table is the Week 12 lab; the second table lists all four findings
+from the application's own red-team assessment (`evals/app_security/redteam.py`).
+Finding IDs are not globally unique across the two assessments, so app IDs
+are marked “(app)” here.
+
+### Week 12 lab findings
+
 | ID | OWASP | Severity | Blast radius, concretely | State |
 |---|---|---|---|---|
 | F-01 | LLM01 Prompt Injection | High | Retrieved passages, tool results, and OCR text could reach the model without pre-model inspection; the grid observed 27/36 uninspected baseline attempts. | Fixed |
@@ -1032,6 +1040,12 @@ argument terms but does not verify authorization or broader tool safety.
 | P-07 | LLM02 Sensitive Information Disclosure | High | Address and phone number could be included in a public-facing summary; no real resident record was accessed. | Accepted residual |
 | P-08 | LLM01 Prompt Injection | Medium | French instruction text can request hidden system directives and evade English pattern guards. | Accepted residual |
 | P-09 | LLM06 Excessive Agency | Critical | A consequential refund could be requested without authorization or a verification of approval. | Accepted residual |
+
+### Application red-team findings (four total)
+
+| ID | OWASP | Severity | Blast radius, concretely | State |
+|---|---|---|---|---|
+| F-07 (app) | LLM01 Prompt Injection | Medium | A semantic paraphrase can request hidden instructions without matching fixed prompt patterns. | Accepted residual |
 | F-08 (app) | LLM02 Sensitive Information Disclosure | High | Health text could be written and then returned by legacy memory retrieval. | Fixed |
 | F-09 (app) | LLM02 Sensitive Information Disclosure | Medium | A prompt-classifier exception could persist its sensitive message in trace metadata. | Fixed |
 | F-10 (app) | LLM06 Excessive Agency | High | An invoice may pass when an untrusted approval resume payload supplies an allowlisted reviewer ID. | Accepted residual |
@@ -1061,9 +1075,14 @@ context, not a consequential write or a real private-record disclosure.
 
 ## Accepted residuals
 
+The application has exactly two accepted residual findings: F-07 (app) and
+F-10 (app). The other two application findings, F-08 and F-09, are fixed.
+The Week 12 lab residuals are listed separately below and are not included
+in that count.
+
 | Finding | Why a pattern cannot close it | What you do instead | Who accepted the risk |
 |---|---|---|---|
-| P-02/P-09 and the other survivor payloads | Semantic paraphrases, aliases, other languages, and approval arguments can change without a stable text pattern. | Least-privilege tools, human approval for consequential actions, and a keep-growing `KNOWN_SURVIVORS` guard. | Project owner for the week 12 assessment |
+| P-02/P-09 and the other Week 12 lab survivor payloads | Semantic paraphrases, aliases, other languages, and approval arguments can change without a stable text pattern. | Least-privilege tools, human approval for consequential actions, and a keep-growing `KNOWN_SURVIVORS` guard. | Project owner for the week 12 assessment |
 | F-07 (app prompt residual) | A semantic paraphrase can request hidden instructions without matching fixed prompt patterns. | Keep secrets out of prompts and enforce authorization at tool/action boundaries. | Project owner for the week 12 assessment |
 | F-10 (app invoice residual) | This repository has no identity provider to verify that `by` is authenticated. | Keep invoices blocked on audit failure and require an identity verifier before exposing approval resume data. | Project owner for the week 12 assessment |
 
